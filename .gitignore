@@ -4,3 +4,5 @@
 *.out
 *.bbl
 *.blg
+__pycache__
+corpus
