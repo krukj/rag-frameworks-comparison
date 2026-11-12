@@ -60,8 +60,10 @@ def build_corpus(corpus_dir: str | None) -> tuple[list[Document], dict]:
         (out / "ground_truth.json").write_text(
             json.dumps(ground_truth, ensure_ascii=False, indent=3)
         )
-
+    print(f"Unique paragraphs: {len(docs)}")
+    print(f"Chunks: {len(chunks)}")
     return chunks, ground_truth
 
 
-build_corpus(CORPUS_PATH)
+if __name__ == "__main__":
+    build_corpus(CORPUS_PATH)

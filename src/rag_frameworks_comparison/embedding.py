@@ -1,0 +1,53 @@
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+from langchain_core.documents import Document
+from langchain_huggingface import HuggingFaceEmbeddings
+
+from config import CORPUS_PATH, EMBEDDING_MODEL, EMBEDDINGS_PATH
+
+
+def create_embeddings(chunks: list[Document], questions: list[str], output_dir: str):
+    model = HuggingFaceEmbeddings(
+        model_name=EMBEDDING_MODEL,
+        encode_kwargs={"normalize_embeddings": True, "batch_size": 32},
+    )
+
+    t0 = time.perf_counter()
+    doc_vecs = np.asarray(
+        model.embed_documents([c["text"] for c in chunks]), dtype=np.float32
+    )
+    doc_time = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    q_vecs = np.asarray([model.embed_query(q) for q in questions], dtype=np.float32)
+    q_time = time.perf_counter() - t0
+
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    np.save(out / "embeddings.npy", doc_vecs)
+    np.save(out / "query_embeddings.npy", q_vecs)
+    (out / "embedding_meta.json").write_text(
+        json.dumps(
+            {
+                "model": EMBEDDING_MODEL,
+                "dim": int(doc_vecs.shape[1]),
+                "n_chunks": len(chunks),
+                "doc_embed_s": doc_time,
+                "n_queries": len(questions),
+                "query_embed_s": q_time,
+            },
+            indent=2,
+        )
+    )
+
+
+if __name__ == "__main__":
+    chunks = json.loads((Path(CORPUS_PATH) / "chunks.json").read_text(encoding="utf-8"))
+    gt = json.loads(
+        (Path(CORPUS_PATH) / "ground_truth.json").read_text(encoding="utf-8")
+    )
+    q_ids = list(gt)
+    create_embeddings(chunks, [gt[q]["question"] for q in q_ids], EMBEDDINGS_PATH)

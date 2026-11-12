@@ -3,7 +3,8 @@ from typing import ClassVar
 
 SEED = 42
 CORPUS_PATH = "corpus"
-
+EMBEDDING_MODEL = "alphaedge-ai/Qwen3-Embedding-eng-16384"
+EMBEDDINGS_PATH = "embeddings"
 
 @dataclass
 class DataConfig:
