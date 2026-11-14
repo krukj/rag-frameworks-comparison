@@ -3,13 +3,12 @@ import time
 from pathlib import Path
 
 import numpy as np
-from langchain_core.documents import Document
 from langchain_huggingface import HuggingFaceEmbeddings
 
 from config import CORPUS_PATH, EMBEDDING_MODEL, EMBEDDINGS_PATH
 
 
-def create_embeddings(chunks: list[Document], questions: list[str], output_dir: str):
+def create_embeddings(chunks: list[dict], questions: list[str], output_dir: str):
     model = HuggingFaceEmbeddings(
         model_name=EMBEDDING_MODEL,
         encode_kwargs={"normalize_embeddings": True, "batch_size": 32},
