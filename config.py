@@ -5,6 +5,8 @@ SEED = 42
 CORPUS_PATH = "corpus"
 EMBEDDING_MODEL = "alphaedge-ai/Qwen3-Embedding-eng-16384"
 EMBEDDINGS_PATH = "embeddings"
+RESULTS_PATH = "results"
+
 
 @dataclass
 class DataConfig:
@@ -16,3 +18,9 @@ class DataConfig:
     }
     CHUNK_SIZE = 300
     CHUNK_OVERLAP = 50
+
+
+@dataclass
+class RetrieverConfig:
+    K = 3
+    N_CHUNKS = 9
