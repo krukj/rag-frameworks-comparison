@@ -5,6 +5,10 @@ from llama_index.core import VectorStoreIndex
 from llama_index.core.embeddings import MockEmbedding
 from llama_index.core.schema import TextNode, QueryBundle
 
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.vectorstores import InMemoryVectorStore
+
 
 
 class BaseRetriever(ABC):
@@ -53,3 +57,30 @@ class LlamaRetriever(BaseRetriever):
         chunk_idxs = [node.metadata['chunk_idx'] for node in nodes_retrieved]
 
         return chunk_idxs
+
+class PrecomputedEmbeddings(Embeddings):
+    def __init__(self, documents, chunk_embeds):
+        self.vectors = {doc.page_content: vector.tolist() for doc, vector in zip(documents, chunk_embeds)}
+
+    def embed_documents(self, texts):
+        return [self.vectors[text] for text in texts]
+
+    def embed_query(self, text):
+        raise NotImplementedError("Use precomputed query embeddings instead.")
+
+class LangChainRetriever(BaseRetriever):
+    def __init__(self, chunk_embeds, query_embeds, chunks: list[dict]):
+        super().__init__(chunk_embeds, query_embeds)
+        self.documents = [Document(page_content=chunk["text"], metadata={"chunk_idx": i, "title": chunk["title"]}) for i, chunk in enumerate(chunks)]
+        self.embed_model = PrecomputedEmbeddings(self.documents, chunk_embeds)
+        self.vector_store = InMemoryVectorStore(embedding=self.embed_model)
+
+        self.vector_store.add_documents(self.documents)
+
+    def retrieve(self, query_idx: int, n: int) -> list[int]:
+        results = self.vector_store.similarity_search_by_vector(
+            embedding=self.query_embeds[query_idx].tolist(),
+            k=n,
+        )
+
+        return [doc.metadata["chunk_idx"] for doc in results]
