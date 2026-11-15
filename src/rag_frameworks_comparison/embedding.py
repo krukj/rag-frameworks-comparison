@@ -1,5 +1,6 @@
 import json
 import time
+import torch
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +12,7 @@ from config import CORPUS_PATH, EMBEDDING_MODEL, EMBEDDINGS_PATH
 def create_embeddings(chunks: list[dict], questions: list[str], output_dir: str):
     model = HuggingFaceEmbeddings(
         model_name=EMBEDDING_MODEL,
+        model_kwargs={"model_kwargs": {"dtype": torch.float32}},
         encode_kwargs={"normalize_embeddings": True, "batch_size": 32},
     )
 
