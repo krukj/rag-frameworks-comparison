@@ -1,12 +1,16 @@
 import json
 import time
-import torch
 from pathlib import Path
 
 import numpy as np
+import torch
 from langchain_huggingface import HuggingFaceEmbeddings
 
-from config import CORPUS_PATH, EMBEDDING_MODEL, EMBEDDINGS_PATH
+from rag_frameworks_comparison.config import (
+    CORPUS_PATH,
+    EMBEDDING_MODEL,
+    EMBEDDINGS_PATH,
+)
 
 
 def create_embeddings(chunks: list[dict], questions: list[str], output_dir: str):

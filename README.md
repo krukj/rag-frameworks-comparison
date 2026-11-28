@@ -11,16 +11,12 @@ cd rag-frameworks-comparison
 ```bash
 uv sync
 ```
-3. Set up the environment variable
-```bash
-echo "PYTHONPATH=." > .env
-```
 ## Running the project
 1. Run `data_prep.py` to load HotpotQA dataset, chunk it and save into a directory:
 ```bash
-uv run src.rag_frameworks_comparison.data_prep.py
+uv run python -m rag_frameworks_comparison.data_prep
 ```
 2. Create embeddings of documents and questions:
 ```bash
-uv run src.rag_frameworks_comparison.embedding.py
+uv run python -m rag_frameworks_comparison.embedding
 ```

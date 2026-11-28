@@ -5,7 +5,7 @@ from datasets import load_dataset
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
-from config import CORPUS_PATH, SEED, DataConfig
+from rag_frameworks_comparison.config import CORPUS_PATH, SEED, DataConfig
 
 
 def build_corpus(corpus_dir: str | None) -> tuple[list[Document], dict]:

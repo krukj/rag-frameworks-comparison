@@ -1,4 +1,5 @@
 import json
+import logging
 import time
 from collections.abc import Callable
 from dataclasses import astuple, dataclass, fields
@@ -6,7 +7,14 @@ from pathlib import Path
 
 import numpy as np
 
-from config import CORPUS_PATH, EMBEDDINGS_PATH, RESULTS_PATH, RetrieverConfig
+from rag_frameworks_comparison.config import (
+    CORPUS_PATH,
+    EMBEDDINGS_PATH,
+    RESULTS_PATH,
+    RetrieverConfig,
+)
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -110,19 +118,10 @@ def run(
     np.save(results_dir / f"{framework_name}.npy", res)
     np.save(results_dir / f"{framework_name}_latency.npy", latencies)
 
-    print(framework_name, dict(zip(METRIC_NAMES, res.mean(0).round(3))))
-    print(
+    logger.info(f"{framework_name}, {dict(zip(METRIC_NAMES, res.mean(0).round(3)))}")
+    logger.info(
         f"latency: mean={latencies.mean() * 1000:.2f} ms, "
         f"p95={np.percentile(latencies, 95) * 1000:.2f} ms"
     )
     return res
 
-
-if __name__ == "__main__":
-    corpus, embeds = load_corpus_and_embeds()
-
-    run(
-        lambda qi, n: retrieve(qi, n, embeds.chunk_embeds, embeds.query_embeds),
-        "numpy_baseline",
-        corpus,
-    )
