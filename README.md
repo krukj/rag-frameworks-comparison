@@ -11,6 +11,7 @@ cd rag-frameworks-comparison
 ```bash
 uv sync
 ```
+3. Create `.env` file based on `.env.template`
 ## Running the project
 1. Run `data_prep.py` to load HotpotQA dataset, chunk it and save into a directory:
 ```bash

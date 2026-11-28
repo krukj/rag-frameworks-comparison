@@ -1,6 +1,4 @@
 import json
-import os
-from abc import ABC, abstractmethod
 from pathlib import Path
 from unittest.mock import patch
 
@@ -21,24 +19,13 @@ from rag_frameworks_comparison.config import (
     EMBEDDINGS_PATH,
     RetrieverConfig,
 )
-
-os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
-os.environ["OMP_NUM_THREADS"] = "1"
-os.environ["TOKENIZERS_PARALLELISM"] = "FALSE"
-
-
-class BaseRetriever(ABC):
-    def __init__(self, embeds: Embeddings):
-        self.chunk_embeds = embeds.chunk_embeds
-        self.query_embeds = embeds.query_embeds
-
-    @abstractmethod
-    def retrieve(self, query_idx: int, n: int) -> list[int]: ...
+from rag_frameworks_comparison.evaluate import MyEmbeddings
+from rag_frameworks_comparison.retrievers.base import BaseRetriever
 
 
 class NumpyRetriever(BaseRetriever):
-    def __init__(self, embeds: Embeddings):
-        super().__init__(embeds)
+    def __init__(self, embeds: MyEmbeddings, dataset: str):
+        super().__init__(embeds, dataset)
 
     def retrieve(self, query_idx: int, n: int) -> list[int]:
         scores = self.chunk_embeds @ self.query_embeds[query_idx]
@@ -46,8 +33,8 @@ class NumpyRetriever(BaseRetriever):
 
 
 class LlamaRetriever(BaseRetriever):
-    def __init__(self, embeds: Embeddings, chunks: list[dict]):
-        super().__init__(embeds)
+    def __init__(self, embeds: MyEmbeddings, dataset: str, chunks: list[dict]):
+        super().__init__(embeds, dataset)
         self.nodes: list[TextNode] = []
 
         for i, chunk in enumerate(chunks):
@@ -91,8 +78,8 @@ class PrecomputedEmbeddings(Embeddings):
 
 
 class LangChainRetriever(BaseRetriever):
-    def __init__(self, embeds: Embeddings, chunks: list[dict]):
-        super().__init__(embeds)
+    def __init__(self, embeds: MyEmbeddings, dataset: str, chunks: list[dict]):
+        super().__init__(embeds, dataset)
         self.documents = [
             Document(
                 page_content=chunk["text"],
@@ -128,10 +115,10 @@ class PrecomputedFlashRAGEncoder:
 
 
 class FlashRAGRetriever(BaseRetriever):
-    def __init__(self, embeds: Embeddings, chunks: list[dict]):
-        super().__init__(embeds)
-        corpus_file = Path(CORPUS_PATH) / "chunks_flashrag.jsonl"
-        index_file = Path(EMBEDDINGS_PATH) / "flat_ip.index"
+    def __init__(self, embeds: MyEmbeddings, dataset: str, chunks: list[dict]):
+        super().__init__(embeds, dataset)
+        corpus_file = Path(CORPUS_PATH) / dataset / "chunks_flashrag.jsonl"
+        index_file = Path(EMBEDDINGS_PATH) / dataset / "flat_ip.index"
         self._prepare_files(chunks, self.chunk_embeds, corpus_file, index_file)
 
         config_dict = {

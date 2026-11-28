@@ -25,7 +25,7 @@ class Corpus:
 
 
 @dataclass
-class Embeddings:
+class MyEmbeddings:
     chunk_embeds: np.ndarray
     query_embeds: np.ndarray
 
@@ -41,7 +41,7 @@ class Metrics:
 METRIC_NAMES = [f.name for f in fields(Metrics)]
 
 
-def load_corpus_and_embeds() -> tuple[Corpus, Embeddings]:
+def load_corpus_and_embeds() -> tuple[Corpus, MyEmbeddings]:
 
     chunks = json.loads((Path(CORPUS_PATH) / "chunks.json").read_text(encoding="utf-8"))
     gt = json.loads(
@@ -56,7 +56,7 @@ def load_corpus_and_embeds() -> tuple[Corpus, Embeddings]:
 
     if len(chunks) != chunk_embeddings.shape[0] or len(gt) != query_embeddings.shape[0]:
         raise ValueError("Embeddings shape does not match the length of corpus")
-    return Corpus(chunks, gt, titles), Embeddings(chunk_embeddings, query_embeddings)
+    return Corpus(chunks, gt, titles), MyEmbeddings(chunk_embeddings, query_embeddings)
 
 
 def retrieve(

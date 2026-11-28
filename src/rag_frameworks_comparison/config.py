@@ -18,6 +18,7 @@ class DataConfig:
     }
     CHUNK_SIZE = 300
     CHUNK_OVERLAP = 50
+    CHUNK_WORDS = 100
 
 
 @dataclass

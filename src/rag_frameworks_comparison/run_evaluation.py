@@ -2,7 +2,7 @@ import logging
 import time
 
 from rag_frameworks_comparison.evaluate import load_corpus_and_embeds, run
-from rag_frameworks_comparison.retrievers import (
+from rag_frameworks_comparison.retrievers.controlled import (
     FlashRAGRetriever,
     LangChainRetriever,
     LlamaRetriever,
@@ -16,12 +16,13 @@ logging.basicConfig(level=logging.INFO)
 def main():
     corpus, embeds = load_corpus_and_embeds()
     chunks = corpus.chunks
+    dataset = "HOTPOTQA"
 
     retriever_builders = {
-        "numpy": lambda: NumpyRetriever(embeds),
-        "llama_index": lambda: LlamaRetriever(embeds, chunks),
-        "langchain": lambda: LangChainRetriever(embeds, chunks),
-        "flashrag": lambda: FlashRAGRetriever(embeds, chunks),
+        "numpy": lambda: NumpyRetriever(embeds, dataset),
+        "llama_index": lambda: LlamaRetriever(embeds, dataset, chunks),
+        "langchain": lambda: LangChainRetriever(embeds, dataset, chunks),
+        "flashrag": lambda: FlashRAGRetriever(embeds, dataset, chunks),
     }
 
     for name, build in retriever_builders.items():
@@ -31,6 +32,7 @@ def main():
         logger.info(f"{name} (init time: {init_s:.3f}s)")
         retriever.retrieve(0, 5)
         run(retriever.retrieve, name, corpus)
+
 
 if __name__ == "__main__":
     main()
