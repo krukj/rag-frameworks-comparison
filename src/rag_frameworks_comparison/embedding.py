@@ -13,7 +13,9 @@ from rag_frameworks_comparison.config import (
 )
 
 
-def create_embeddings(chunks: list[dict], questions: list[str], output_dir: str):
+def create_embeddings(
+    chunks: list[dict], questions: list[str], output_dir: str, dataset: str
+):
     model = HuggingFaceEmbeddings(
         model_name=EMBEDDING_MODEL,
         model_kwargs={"model_kwargs": {"dtype": torch.float32}},
@@ -30,7 +32,7 @@ def create_embeddings(chunks: list[dict], questions: list[str], output_dir: str)
     q_vecs = np.asarray([model.embed_query(q) for q in questions], dtype=np.float32)
     q_time = time.perf_counter() - t0
 
-    out = Path(output_dir)
+    out = Path(output_dir) / dataset
     out.mkdir(parents=True, exist_ok=True)
     np.save(out / "embeddings.npy", doc_vecs)
     np.save(out / "query_embeddings.npy", q_vecs)
@@ -50,9 +52,12 @@ def create_embeddings(chunks: list[dict], questions: list[str], output_dir: str)
 
 
 if __name__ == "__main__":
-    chunks = json.loads((Path(CORPUS_PATH) / "chunks.json").read_text(encoding="utf-8"))
+    dataset = "HOTPOTQA"
+    chunks = json.loads(
+        (Path(CORPUS_PATH) / dataset / "chunks.json").read_text(encoding="utf-8")
+    )
     gt = json.loads(
-        (Path(CORPUS_PATH) / "ground_truth.json").read_text(encoding="utf-8")
+        (Path(CORPUS_PATH) / dataset / "ground_truth.json").read_text(encoding="utf-8")
     )
     q_ids = list(gt)
-    create_embeddings(chunks, [gt[q]["question"] for q in q_ids], EMBEDDINGS_PATH)
+    create_embeddings(chunks, [gt[q]["question"] for q in q_ids], EMBEDDINGS_PATH, dataset)

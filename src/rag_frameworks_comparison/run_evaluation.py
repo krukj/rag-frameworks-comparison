@@ -1,37 +1,56 @@
 import logging
 import time
 
-from rag_frameworks_comparison.evaluate import load_corpus_and_embeds, run
+from rag_frameworks_comparison.evaluate import (
+    load_corpus_and_embeds,
+    load_docs_and_gt,
+    run,
+    run_native,
+)
 from rag_frameworks_comparison.retrievers.controlled import (
     FlashRAGRetriever,
     LangChainRetriever,
     LlamaRetriever,
     NumpyRetriever,
 )
+from rag_frameworks_comparison.retrievers.native import *
 
 logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
 
 def main():
-    corpus, embeds = load_corpus_and_embeds()
-    chunks = corpus.chunks
     dataset = "HOTPOTQA"
+    corpus, embeds = load_corpus_and_embeds(dataset)
+    chunks = corpus.chunks
+    docs = load_docs_and_gt(dataset)
 
-    retriever_builders = {
-        "numpy": lambda: NumpyRetriever(embeds, dataset),
-        "llama_index": lambda: LlamaRetriever(embeds, dataset, chunks),
-        "langchain": lambda: LangChainRetriever(embeds, dataset, chunks),
-        "flashrag": lambda: FlashRAGRetriever(embeds, dataset, chunks),
+    retrievers = {
+        "numpy": NumpyRetriever(embeds, dataset),
+        "llama_index": LlamaRetriever(embeds, dataset, chunks),
+        "langchain": LangChainRetriever(embeds, dataset, chunks),
+        "flashrag": FlashRAGRetriever(embeds, dataset, chunks),
     }
 
-    for name, build in retriever_builders.items():
+    for name, retriever in retrievers.items():
         t0 = time.perf_counter()
-        retriever = build()
         init_s = time.perf_counter() - t0
         logger.info(f"{name} (init time: {init_s:.3f}s)")
         retriever.retrieve(0, 5)
-        run(retriever.retrieve, name, corpus)
+        run(retriever, name, dataset, corpus)
+
+    # native_retrievers = {
+    #     "llama_index": NativeLlamaRetriver(docs, dataset),
+    #     "langchain": NativeLangChainRetriever(docs, dataset),
+    #     "flashrag": NativeFlashRAGRetriever(docs, dataset),
+    # }
+
+    # for name, retriever in native_retrievers.items():
+    #     t0 = time.perf_counter()
+    #     init_s = time.perf_counter() - t0
+    #     logger.info(f"{name} (init time: {init_s:.3f}s)")
+    #     retriever.retrieve(0, 5)
+    #     run_native(retriever, name, dataset, docs)
 
 
 if __name__ == "__main__":

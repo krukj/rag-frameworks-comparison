@@ -8,7 +8,9 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from rag_frameworks_comparison.config import CORPUS_PATH, SEED, DataConfig
 
 
-def build_corpus(corpus_dir: str | None) -> tuple[list[Document], dict]:
+def build_corpus(
+    corpus_dir: str | None, dataset: str = "HOTPOTQA"
+) -> tuple[list[Document], dict]:
     ds = load_dataset(
         path=DataConfig.HOTPOTQA["path"],
         name=DataConfig.HOTPOTQA["name"],
@@ -49,6 +51,7 @@ def build_corpus(corpus_dir: str | None) -> tuple[list[Document], dict]:
 
     if corpus_dir:
         out = Path(corpus_dir)
+        out = out / dataset
         out.mkdir(parents=True, exist_ok=True)
         (out / "chunks.json").write_text(
             json.dumps(
@@ -59,6 +62,13 @@ def build_corpus(corpus_dir: str | None) -> tuple[list[Document], dict]:
         )
         (out / "ground_truth.json").write_text(
             json.dumps(ground_truth, ensure_ascii=False, indent=3)
+        )
+        (out / "docs.json").write_text(
+            json.dumps(
+                [{"text": d.page_content, "title": d.metadata["title"]} for d in docs],
+                ensure_ascii=False,
+                indent=2,
+            )
         )
     print(f"Unique paragraphs: {len(docs)}")
     print(f"Chunks: {len(chunks)}")

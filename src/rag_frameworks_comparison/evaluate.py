@@ -1,9 +1,11 @@
+from __future__ import annotations
+
 import json
 import logging
 import time
-from collections.abc import Callable
 from dataclasses import astuple, dataclass, fields
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -14,6 +16,12 @@ from rag_frameworks_comparison.config import (
     RetrieverConfig,
 )
 
+if TYPE_CHECKING:
+    from rag_frameworks_comparison.retrievers.base import (
+        BaseNativeRetriever,
+        BaseRetriever,
+    )
+
 logger = logging.getLogger(__name__)
 
 
@@ -22,6 +30,12 @@ class Corpus:
     chunks: list[dict]
     ground_truth: dict
     titles: list[str]
+
+
+@dataclass
+class Docs:
+    documents: list[dict]
+    ground_truth: dict
 
 
 @dataclass
@@ -41,22 +55,38 @@ class Metrics:
 METRIC_NAMES = [f.name for f in fields(Metrics)]
 
 
-def load_corpus_and_embeds() -> tuple[Corpus, MyEmbeddings]:
+def load_corpus_and_embeds(dataset: str) -> tuple[Corpus, MyEmbeddings]:
 
-    chunks = json.loads((Path(CORPUS_PATH) / "chunks.json").read_text(encoding="utf-8"))
-    gt = json.loads(
-        (Path(CORPUS_PATH) / "ground_truth.json").read_text(encoding="utf-8")
+    chunks = json.loads(
+        (Path(CORPUS_PATH) / dataset / "chunks.json").read_text(encoding="utf-8")
     )
+    gt = json.loads(
+        (Path(CORPUS_PATH) / dataset / "ground_truth.json").read_text(encoding="utf-8")
+    )
+
     titles = [c["title"] for c in chunks]
 
-    chunk_embeddings: np.ndarray = np.load(Path(EMBEDDINGS_PATH) / "embeddings.npy")
+    chunk_embeddings: np.ndarray = np.load(
+        Path(EMBEDDINGS_PATH) / dataset / "embeddings.npy"
+    )
     query_embeddings: np.ndarray = np.load(
-        Path(EMBEDDINGS_PATH) / "query_embeddings.npy"
+        Path(EMBEDDINGS_PATH) / dataset / "query_embeddings.npy"
     )
 
     if len(chunks) != chunk_embeddings.shape[0] or len(gt) != query_embeddings.shape[0]:
         raise ValueError("Embeddings shape does not match the length of corpus")
-    return Corpus(chunks, gt, titles), MyEmbeddings(chunk_embeddings, query_embeddings)
+
+    return (
+        Corpus(chunks, gt, titles),
+        MyEmbeddings(chunk_embeddings, query_embeddings),
+    )
+
+
+def load_docs_and_gt(dataset: str) -> Docs:
+    corpus_dir = Path(CORPUS_PATH) / dataset
+    docs = json.loads((corpus_dir / "docs.json").read_text(encoding="utf-8"))
+    gt = json.loads((corpus_dir / "ground_truth.json").read_text(encoding="utf-8"))
+    return Docs(docs, gt)
 
 
 def retrieve(
@@ -96,8 +126,9 @@ def score(retrieved_k_titles: list[str], gt_titles: list[str]) -> Metrics:
 
 
 def run(
-    retrieve_func: Callable[[int, int], list[int]],
+    retriever: BaseRetriever,
     framework_name: str,
+    dataset: str,
     corpus: Corpus,
     k: int = RetrieverConfig.K,
     n_chunks: int = RetrieverConfig.N_CHUNKS,
@@ -106,15 +137,15 @@ def run(
     res, latencies = [], []
     for qi, q in enumerate(qids):
         t0 = time.perf_counter()
-        chunks_idxs = retrieve_func(qi, n_chunks)
+        chunks_idxs = retriever.retrieve(qi, n_chunks)
         latencies.append(time.perf_counter() - t0)
         top_titles = chunks_to_titles(chunks_idxs, corpus.titles, k)
         gt = corpus.ground_truth[q]["supporting_titles"]
         res.append(astuple(score(top_titles, gt)))
     res = np.array(res)
     latencies = np.array(latencies)
-    results_dir = Path(RESULTS_PATH)
-    results_dir.mkdir(exist_ok=True)
+    results_dir = Path(RESULTS_PATH) / dataset / "controlled"
+    results_dir.mkdir(parents=True, exist_ok=True)
     np.save(results_dir / f"{framework_name}.npy", res)
     np.save(results_dir / f"{framework_name}_latency.npy", latencies)
 
@@ -125,3 +156,34 @@ def run(
     )
     return res
 
+
+def run_native(
+    retriever: BaseNativeRetriever,
+    framework_name: str,
+    dataset: str,
+    docs: Docs,
+    k: int = RetrieverConfig.K,
+):
+    qids = list(docs.ground_truth)
+    res, latencies = [], []
+    for q in qids:
+        query = docs.ground_truth[q]["question"]
+        t0 = time.perf_counter()
+        top_titles = retriever.retrieve(query, k)
+        latencies.append(time.perf_counter() - t0)
+
+        gt = docs.ground_truth[q]["supporting_titles"]
+        res.append(astuple(score(top_titles, gt)))
+    res = np.array(res)
+    latencies = np.array(latencies)
+    results_dir = Path(RESULTS_PATH) / dataset / "native"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    np.save(results_dir / f"{framework_name}.npy", res)
+    np.save(results_dir / f"{framework_name}_latency.npy", latencies)
+
+    logger.info(f"{framework_name}, {dict(zip(METRIC_NAMES, res.mean(0).round(3)))}")
+    logger.info(
+        f"latency: mean={latencies.mean() * 1000:.2f} ms, "
+        f"p95={np.percentile(latencies, 95) * 1000:.2f} ms"
+    )
+    return res
