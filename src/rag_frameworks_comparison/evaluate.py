@@ -55,22 +55,22 @@ class Metrics:
 METRIC_NAMES = [f.name for f in fields(Metrics)]
 
 
-def load_corpus_and_embeds(dataset: str) -> tuple[Corpus, MyEmbeddings]:
+def load_corpus_and_embeds(dataset_name: str) -> tuple[Corpus, MyEmbeddings]:
 
     chunks = json.loads(
-        (Path(CORPUS_PATH) / dataset / "chunks.json").read_text(encoding="utf-8")
+        (Path(CORPUS_PATH) / dataset_name / "chunks.json").read_text(encoding="utf-8")
     )
     gt = json.loads(
-        (Path(CORPUS_PATH) / dataset / "ground_truth.json").read_text(encoding="utf-8")
+        (Path(CORPUS_PATH) / dataset_name / "ground_truth.json").read_text(encoding="utf-8")
     )
 
     titles = [c["title"] for c in chunks]
 
     chunk_embeddings: np.ndarray = np.load(
-        Path(EMBEDDINGS_PATH) / dataset / "embeddings.npy"
+        Path(EMBEDDINGS_PATH) / dataset_name / "embeddings.npy"
     )
     query_embeddings: np.ndarray = np.load(
-        Path(EMBEDDINGS_PATH) / dataset / "query_embeddings.npy"
+        Path(EMBEDDINGS_PATH) / dataset_name / "query_embeddings.npy"
     )
 
     if len(chunks) != chunk_embeddings.shape[0] or len(gt) != query_embeddings.shape[0]:
@@ -82,8 +82,8 @@ def load_corpus_and_embeds(dataset: str) -> tuple[Corpus, MyEmbeddings]:
     )
 
 
-def load_docs_and_gt(dataset: str) -> Docs:
-    corpus_dir = Path(CORPUS_PATH) / dataset
+def load_docs_and_gt(dataset_name: str) -> Docs:
+    corpus_dir = Path(CORPUS_PATH) / dataset_name
     docs = json.loads((corpus_dir / "docs.json").read_text(encoding="utf-8"))
     gt = json.loads((corpus_dir / "ground_truth.json").read_text(encoding="utf-8"))
     return Docs(docs, gt)
@@ -128,7 +128,7 @@ def score(retrieved_k_titles: list[str], gt_titles: list[str]) -> Metrics:
 def run(
     retriever: BaseRetriever,
     framework_name: str,
-    dataset: str,
+    dataset_name: str,
     corpus: Corpus,
     k: int = RetrieverConfig.K,
     n_chunks: int = RetrieverConfig.N_CHUNKS,
@@ -144,7 +144,7 @@ def run(
         res.append(astuple(score(top_titles, gt)))
     res = np.array(res)
     latencies = np.array(latencies)
-    results_dir = Path(RESULTS_PATH) / dataset / "controlled"
+    results_dir = Path(RESULTS_PATH) / dataset_name / "controlled"
     results_dir.mkdir(parents=True, exist_ok=True)
     np.save(results_dir / f"{framework_name}.npy", res)
     np.save(results_dir / f"{framework_name}_latency.npy", latencies)
@@ -160,7 +160,7 @@ def run(
 def run_native(
     retriever: BaseNativeRetriever,
     framework_name: str,
-    dataset: str,
+    dataset_name: str,
     docs: Docs,
     k: int = RetrieverConfig.K,
 ):
@@ -176,7 +176,7 @@ def run_native(
         res.append(astuple(score(top_titles, gt)))
     res = np.array(res)
     latencies = np.array(latencies)
-    results_dir = Path(RESULTS_PATH) / dataset / "native"
+    results_dir = Path(RESULTS_PATH) / dataset_name / "native"
     results_dir.mkdir(parents=True, exist_ok=True)
     np.save(results_dir / f"{framework_name}.npy", res)
     np.save(results_dir / f"{framework_name}_latency.npy", latencies)
