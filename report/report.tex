@@ -5,7 +5,10 @@
 \usepackage{latexsym}
 \usepackage{xcolor}
 
-\usepackage[english]{babel}
+% Twoje pakiety:
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
 \usepackage{booktabs}
 \usepackage{tabularx}
 \usepackage{amsmath}
@@ -13,28 +16,35 @@
 \usepackage{multirow}
 \usepackage{graphicx}
 
+% --- OPCJA 1: Zostawiasz biblatex (zgodnie z Twoim kodem) ---
+\usepackage[style=mla, sorting=none]{biblatex}
+\addbibresource{bib-phase1.bib}
+
+% --- OPCJA 2: Używasz standardowego BibTeX (wymagane w szablonie) ---
+% Jeśli chcesz użyć formatowania stricte z szablonu, usuń \usepackage{biblatex} 
+% i \addbibresource, a na końcu dokumentu daj:
+% \bibliographystyle{acl}
+% \bibliography{bib-phase1}
 
 \begin{document}
 
 \title{Phase 1 --- Literature Review, Datasets, Solution Concept\\Project Report for NLP Course, Winter 2026/27}
 
 \author{Julia Kruk \\
-  327290 \\
+  Nr albumu 1 \\
+  {\tt email1@pw.edu.pl} \\
   \And
   Nadia Serafin \\
   Nr albumu 2 \\
-  { \tt \{julia.kruk2, nadia.serafin, tomasz.zywicki\}.stud@pw.edu.pl} \\
+  {\tt email2@pw.edu.pl} \\
   \And
   Tomasz Żywicki \\
-  327329 \\
+  Nr albumu 3 \\
+  {\tt email3@pw.edu.pl} \\
   \AND
   supervisor: Anna Wróblewska\\
   Warsaw University of Technology \\
   {\tt anna.wroblewska1@pw.edu.pl}
-  \And 
-  supervisor: Filip Kucia\\
-  Warsaw University of Technology \\
-  {\tt filip.kucia.dokt@pw.edu.pl}
 }
 \date{}
 
@@ -44,19 +54,19 @@
 \vspace{4pt}
 
 \begin{abstract}
-Retrieval-Augmented Generation (RAG) systems have evolved rapidly, resulting in a increase of diverse frameworks such as LangChain, LlamaIndex, MiniRAG, FlashRAG, and LongRAG. While these frameworks offer various retrieval and generation strategies, isolating and comparing the exact impact of their underlying architectures on the retrieval stage remains a challenge. To address this gap, this project proposes a systematic, controlled evaluation of the retriever components across these five distinct frameworks. By maintaining strict consistency in text parsing, chunking strategies, embedding models, and retrieval depth (top-$k$), we aim to isolate the architectural factors influencing retrieval performance. The experiments will be conducted on a challenging benchmark of 150--200 multi-hop reasoning questions sampled from the HotpotQA dataset. The frameworks will be evaluated using both retrieval quality metrics (Recall@k, MRR, Context Hit Rate) and operational efficiency measures (retrieval latency, indexing time, API/token costs). The final deliverables will include a reproducible evaluation repository and a comparative analysis report attributing performance and efficiency differences directly to the frameworks' structural designs.
+
 \end{abstract}
 
 \section{State of the Art}
 
 \subsection{Retrieval Augmented Generation (RAG)}
-The concept of Retrieval Augmented Generation (RAG) was proposed by the authors of~\cite{NEURIPS2020_6b493230}. Their approach combined parametric memory with non-parametric memory for the purpose of performing natural language processing (NLP) tasks requiring factual knowledge. The authors pointed out the limitations of pre-trained language models which store the knowledge within the models' parameters. Three main problems included difficulties in updating and expanding this knowledge, limited interpretability of the generated output, and the presence of hallucinations, i.e. the generation of information which is inconsistent with the facts. The proposed RAG was designed to reduce these problems by providing an external knowledge source for the model in a text generation task. 
+The concept of Retrieval Augmented Generation (RAG) was proposed by the authors of \cite{NEURIPS2020_6b493230}. Their approach combined parametric memory with non-parametric memory for the purpose of performing natural language processing (NLP) tasks requiring factual knowledge. The authors pointed out the limitations of pre-trained language models which store the knowledge within the models' parameters. Three main problems included difficulties in updating and expanding this knowledge, limited interpretability of the generated output, and the presence of hallucinations, i.e. the generation of information which is inconsistent with the facts. The proposed RAG was designed to reduce these problems by providing an external knowledge source for the model in a text generation task. 
 
-The architecture proposed by~\cite{NEURIPS2020_6b493230} consists of two main components: an information retrieval module and a text generator. The retriever, based on the Dense Passage Retriever (DPR) method, retrieves document fragments that match the user's query, using a vector index created on the basis of Wikipedia articles. The retrieved fragments provide additional context for the generator, which, in the presented solution, is a pre-trained sequence-to-sequence BART model. The authors proposed two architecural variants: RAG-Sequence, in which a single document determines the generation of the entire sequence, and RAG-Token, which allows different documents to be taken into account when generating individual tokens.
+The architecture proposed by \cite{NEURIPS2020_6b493230} consists of two main components: an information retrieval module and a text generator. The retriever, based on the Dense Passage Retriever (DPR) method, retrieves document fragments that match the user's query, using a vector index created on the basis of Wikipedia articles. The retrieved fragments provide additional context for the generator, which, in the presented solution, is a pre-trained sequence-to-sequence BART model. The authors proposed two architecural variants: RAG-Sequence, in which a single document determines the generation of the entire sequence, and RAG-Token, which allows different documents to be taken into account when generating individual tokens.
 
-The effectiveness of the proposed approach was evaluated on four NLP tasks requiring factual knowledge: question answering (QA; open-domain question answering and abstractive question answering), question generation, and fact verification. In the open-domain QA task on the Natural Questions dataset \cite{nq}, the RAG-Sequence variant achieved 44.5\% Exact Match, outperforming DPR (41.5\%) and Retrieval-Augmented Language Model Pre-Training  (40.4\%). In generative tasks, RAG outperformed Bidirectional and Auto-Regressive Transformers (BART) \cite{lewis-etal-2020-bart}, both on the Microsoft MAchine Reading COmprehension (MS MACRO) \cite{bajaj2018msmarcohumangenerated} dataset (44.2 vs. 41.6 BLEU-1) and in Jeopardy question generation using the SearchQA dataset \cite{dunn2017searchqanewqadataset}, achieving 22.2 vs. 19.7 Q-BLEU-1. RAG also outperformed BART in fact verification on the Fact Extraction and VERification dataset \cite{thorne-etal-2018-fever}, achieving 72.5\% vs. 64.0\% accuracy, although it did not achieve the best result among all compared systems. Further experiments demonstrated that the method of information retrieval influences the system's final effectiveness, and that the knowledge available to the model can be updated by replacing the external document index without the need to retrain the model.
+The effectiveness of the proposed approach was evaluated on four NLP tasks requiring factual knowledge: question answering (QA; open-domain question answering and abstractive question answering), question generation, and fact verification. In the open-domain QA task on the Natural Questions dataset (\cite{nq}), the RAG-Sequence variant achieved 44.5\% Exact Match, outperforming DPR (41.5\%) and Retrieval-Augmented Language Model Pre-Training  (40.4\%). In generative tasks, RAG outperformed Bidirectional and Auto-Regressive Transformers (BART) (\cite{lewis-etal-2020-bart}), both on the Microsoft MAchine Reading COmprehension (MS MACRO) (\cite{bajaj2018msmarcohumangenerated}) dataset (44.2 vs. 41.6 BLEU-1) and in Jeopardy question generation using the SearchQA dataset (\cite{dunn2017searchqanewqadataset}), achieving 22.2 vs. 19.7 Q-BLEU-1. RAG also outperformed BART in fact verification on the Fact Extraction and VERification dataset (\cite{thorne-etal-2018-fever}), achieving 72.5\% vs. 64.0\% accuracy, although it did not achieve the best result among all compared systems. Further experiments demonstrated that the method of information retrieval influences the system's final effectiveness, and that the knowledge available to the model can be updated by replacing the external document index without the need to retrain the model.
 
-The development of RAG has led to increasingly sophisticated architectures that go beyound the original retrieval and generation approach.~\cite{gao2023retrieval} provides a survey of RAG methods, distinguishing three RAG paradigms: the Naive RAG, the Advanced RAG, and the Modular RAG.
+The development of RAG has led to increasingly sophisticated architectures that go beyound the original retrieval and generation approach. \cite{gao2023retrieval} provides a survey of RAG methods, distinguishing three RAG paradigms: the Naive RAG, the Advanced RAG, and the Modular RAG.
 
 Naive RAG is based on a simple workflow that consists of indexing, retrieval and generation. Documents are divided into smaller fragments, converted into vector representations and stored in an index. For each query, the most relevant chunks are retrieved and provided to a large language model (LLM) as additional context. However, this approach faces limitations related to inaccurate retrieval, irrelevant or redundant information, and the generation of answers unsupported by the retrieved context.
 
@@ -66,19 +76,19 @@ Modular RAG further extends this architecture by introducing two main innovative
 
 The effectiveness of RAG depends not only on the quality of retrieved information but also on the ability of the LLM to use it. Research \cite{ICLR2025_33dffa2e} investigated this relationship by introducing the concept of sufficient context, defined as context containing enough information to formulate a credible answer to a given question.
 
-The authors evaluated several LLMs including Gemini 1.5 Pro, GPT 4o, Claude 3.5 Sonnet, and Gemma 27B on three datasets: FreshQA \cite{vu-etal-2024-freshllms}, Musique \cite{10.1162/tacl_a_00475}, and HotpotQA \cite{hotpotqa}. The results showed that answer correctness varied considerably across LLMs, but all models generally achieved higher accuracy when provided with sufficient context. However, even with sufficient context, models sometimes generated incorrect answers, while insufficient context more often led to hallucinations and abstentions. The authors also suggested that optimizing retrieval methods could increase the proportion of cases with sufficient context, although investigating this relationship was beyond the scope of their study.
+The authors evaluated several LLMs including Gemini 1.5 Pro, GPT 4o, Claude 3.5 Sonnet, and Gemma 27B on three datasets: FreshQA (\cite{vu-etal-2024-freshllms}), Musique (\cite{10.1162/tacl_a_00475}), and HotpotQA (\cite{hotpotqa}). The results showed that answer correctness varied considerably across LLMs, but all models generally achieved higher accuracy when provided with sufficient context. However, even with sufficient context, models sometimes generated incorrect answers, while insufficient context more often led to hallucinations and abstentions. The authors also suggested that optimizing retrieval methods could increase the proportion of cases with sufficient context, although investigating this relationship was beyond the scope of their study.
 
 \subsection{RAG Frameworks}
-Many RAG implementations frameworks have been introduced. FlashRAG \cite{flashrag} is a framework providing 16 RAG algorithms that are evaluated within a unified framework; supporting multimodal RAG deployments and containing a visual web interface. The standard algorithm with advanced retrievers and generators, proved to be a strong baseline, showing robust performance on 6 datasets (NQ, TriviaQA, HotpotQA, 2Wiki, PopQA, and WebQA). Another solution -- LongRAG \cite{longrag} -- is comprised of two components: the Long Retriever and the Long Reader. Compared to traditional RAG, which operates on a large number of short retrieval units, LongRAG operates on long retrieval units, with only a few (typically fewer than 10) are fed into the reader. Another work, \cite{minirag}, proposed MiniRAG that reimagines the information retrieval and generation pipeline with a focus on extreme simplicity and computational efficiency.
+Many RAG implementations frameworks have been introduced. FlashRAG (\cite{flashrag}) is a framework providing 16 RAG algorithms that are evaluated within a unified framework; supporting multimodal RAG deployments and containing a visual web interface. The standard algorithm with advanced retrievers and generators, proved to be a strong baseline, showing robust performance on 6 datasets (NQ, TriviaQA, HotpotQA, 2Wiki, PopQA, and WebQA). Another solution -- LongRAG (\cite{longrag}) -- is comprised of two components: the Long Retriever and the Long Reader. Compared to traditional RAG, which operates on a large number of short retrieval units, LongRAG operates on long retrieval units, with only a few (typically fewer than 10) are fed into the reader. Another work, \cite{minirag}, proposed MiniRAG that reimagines the information retrieval and generation pipeline with a focus on extreme simplicity and computational efficiency.
  MiniRAG consists of two key components: heterogeneous graph indexing which creates a semantic-aware knowledge representation, and lightweight graph-based
 knowledge retrieval, which enables efficient and accurate information retrieval. Another popular RAG framework is LangChain \cite{langchain}. Its retrieval pipeline involves loading documents, splitting them into chunks, generating vector embeddings, and storing them in a vector database. At query time, relevant chunks are retrieved using similarity search and provided as context for answer generation. LangChain supports different embedding models and vector stores, allowing retrieval components to be configured according to system requirements. Similarly, LLamaIndex \cite{Liu_LlamaIndex_2022} is a framework for developing RAG applications, with a particular focus on integrating external data sources. It provides components for loading, indexing, storing, and querying data. Documents are divided into smaller units called nodes, which can be represented as vector embeddings and stored in a vector store. During retrieval, LlamaIndex uses retrievers to identify relevant nodes based on a user query. It also supports more advanced retrieval strategies, including hybrid retrieval, routing between retrievers, and reranking of retrieved results. 
 \subsection{Datasets for RAG Evaluation}
-The task of question answering (QA) is an objective way to test the reasoning ability of a RAG system. HotpotQA \cite{hotpotqa} is a QA dataset that requires reasoning over multiple documents and is collected by crowdsourcing based on Wikipedia articles. Another QA dataset, TriviaQA \cite{triviaqa}, is a dataset of 650K question-answer-evidence triples, with questions created by trivia enthusiasts. 
+The task of question answering (QA) is an objective way to test the reasoning ability of a RAG system. HotpotQA (\cite{hotpotqa}) is a QA dataset that requires reasoning over multiple documents and is collected by crowdsourcing based on Wikipedia articles. Another QA dataset, TriviaQA \cite{triviaqa}, is a dataset of 650K question-answer-evidence triples, with questions created by trivia enthusiasts. 
 
 \subsection{RAG metrics}
 The article \cite{es-etal-2024-ragas} introduced Retrieval Augmented Generation Assessment (RAGAs), a framework for automated reference-free evaluation of RAG systems. The authors proposed three metrics: Faithfulness, Answer Relevance, and Context Relevance, all of which rely on LLMs. Faithfulness measures whether generated answers are supported by the retrieved context. Answer Relevance assesses how well answers address the original questions. Context Relevance evaluates the relevance of retrieved information. To validate these metrics, the authors introduced the WikiEval dataset, constructed from 50 Wikipedia pages. To assess the proposed evaluation framework, the authors compared RAGAs' assessments with human judgements. RAGAs agreed with human preferences in 95\% of comparisons for Faithfulness, 78\% for Answer Relevance, and 70\% for Context Relevance, outperforming two baseline evaluation approaches : GPT Score and GPT Ranking.
 
-In the article by~\cite{thakur2021beir} Benchmarking Information Retrieval (BEIR) was proposed a heterogeneous benchmark designed to evaluate the zero-shot information retrieval ability. The benchmark consists of 18 datasets covering nine retrieval tasks and was used to assess ten different retrieval methods. The BEIR framework provides several traditional Information-Retrieval (IR) metrics, including Precision, Recall, Mean Average Precision (MAP), Mean Reciprocal Rate (MRR) and Normalised Cumulative Discount Gain (nDCG@k, \cite{pmlr-v30-Wang13}) for any top-k hits. However, the authors selected nDCG@10 as the primary evaluation metric as it provides a suitable metric for evaluating retrieval performance with both binary and graded relevance judgements. Specifically on the HotpotQA test set, the BM25 + Cross-Encoder (BM25 + CE) retrieval method achieved an nDCG@10 score of 0.707, outperforming the standard BM25 retrieval method, which scored 0.603.
+In the article by \cite{thakur2021beir} Benchmarking Information Retrieval (BEIR) was proposed a heterogeneous benchmark designed to evaluate the zero-shot information retrieval ability. The benchmark consists of 18 datasets covering nine retrieval tasks and was used to assess ten different retrieval methods. The BEIR framework provides several traditional Information-Retrieval (IR) metrics, including Precision, Recall, Mean Average Precision (MAP), Mean Reciprocal Rate (MRR) and Normalised Cumulative Discount Gain (nDCG@k, \cite{pmlr-v30-Wang13}) for any top-k hits. However, the authors selected nDCG@10 as the primary evaluation metric as it provides a suitable metric for evaluating retrieval performance with both binary and graded relevance judgements. Specifically on the HotpotQA test set, the BM25 + Cross-Encoder (BM25 + CE) retrieval method achieved an nDCG@10 score of 0.707, outperforming the standard BM25 retrieval method, which scored 0.603.
 
 \begin{table*}[t]
 \centering
@@ -138,15 +148,45 @@ The dataset used in the experiment will be a small (150--200 questions) subset o
 
 
 \section{Solution Concept and Experimental Plan}
-The evaluation will compare traditional frameworks (LangChain, LlamaIndex) with other RAG systems (MiniRAG, FlashRAG, LongRAG). The experiments will be conducted only on the retriever part of the RAG architecture.
+The evaluation will compare traditional frameworks (LangChain, LlamaIndex) with other RAG systems (MiniRAG, FlashRAG, LongRAG) (updated in Section~\ref{sec:exp_setup}). The experiments will be conducted only on the retriever part of the RAG architecture.
 
-\subsection{Experimental Setup}
+\subsection{Research Questions}
+The main objective of this study is to investigate how the choice of a RAG framework or RAG approach affects retrieval quality and computational efficiency. To distinguish the effect of retrieval implementation from the differences resulting from system-specific configurations, two research questions are formulated:
+\begin{itemize}
+    \item \textbf{RQ1}: To what extent does the choice of RAG framework affect retrieval quality and computational efficiency under controlled experimental settings?
+    \item \textbf{RQ2}: How do different RAG frameworks and retrieval approaches compare in terms of retrieval quality and computational efficiency under their native or reference configurations?
+\end{itemize}
+The first research question focuses on differences between framework implementations under equivalent conditions, while the second investigates differences between retrieval systems in their representative configurations. The study focuses exclusively on the retrieval stage of RAG, excluding final answer generation.
+
+\subsection{Experimental Setup}\label{sec:exp_setup}
 The experiments will be conducted on a benchmark of 150--200 multi-hop questions sampled from the HotpotQA distractor dataset.
 The experimental setup will hold the following components strictly constant across all implementations: parsing algorithms, text chunking strategies, the embedding model, and retrieval depth (top-$k$). The diagram of the system is shown in Figure \ref{fig:arch}.
 
+The initial experimental design proposed in Phase 1 assumed identical settings across all evaluated systems. However, due to architectural differences between general-purpose RAG frameworks and specialised retrieval approaches, the experimental design was extended to include two complementary experiments: a controlled comparison and a comparison under native or reference configurations.
+
+\subsubsection{Experiment 1 – Controlled Configuration}
+The first experiment aims to isolate the effect of the retrieval implementation on retrieval quality and computational efficiency. It includes three general-purpose RAG frameworks and toolkits: LangChain, LlamaIndex, and FlashRAG.
+
+All frameworks use the same evaluation benchmark, document corpus, parsing and chunking strategies, embedding model, and retrieval depth. Document and query embeddings are precomputed and shared across implementations. Equivalent similarity metrics are used to ensure comparable retrieval conditions.
+
+Each framework uses its own retrieval implementation, while the remaining experimental parameters are kept constant. A NumPy-based implementation is included as a reference baseline.
+
+This setup allows differences in retrieval quality and computational efficiency to be investigated without introducing additional variability from embedding models or document preprocessing.
+
+\subsubsection{Experiment 2 – Native or Reference Configuration}
+The second experiment aims to compare the retrieval capabilities of all five selected systems: LangChain, LlamaIndex, FlashRAG, LongRAG, and MiniRAG.
+
+Unlike the controlled experiment, each system is evaluated using a documented native or reference configuration that reflects its characteristic retrieval architecture. Parameters such as document segmentation, embedding models, indexing strategies, similarity metrics, and retrieval methods may therefore differ between systems.
+
+This approach enables the inclusion of specialised retrieval architectures, such as LongRAG, which operates on long retrieval units, and MiniRAG, which uses graph-based retrieval.
+
+To maintain comparability, all systems are evaluated using the same benchmark, source documents, and evaluation protocol. Retrieved units are mapped to their corresponding source documents for document-level evaluation.
+
+The results of this experiment reflect the combined effect of retrieval architecture, implementation, and configuration rather than the isolated effect of the framework itself.
+
 \begin{figure}
     \centering
-    \includegraphics[width=0.95\linewidth]{rag-eval-arch.png}
+    \includegraphics[width=0.95\linewidth]{diagram-exp.png}
     \caption{Experimental pipeline architecture.}
     \label{fig:arch}
 \end{figure}
@@ -160,8 +200,8 @@ The evaluation will rely on retrieval-related metrics:
 
 The core success deliverables for this project are:
 \begin{enumerate}
-    \item A reproducible evaluation repository containing isolated retriever implementations across five frameworks with a fixed embedding model.
-    \item A comparative analysis report attributing performance and latency differences to the underlying framework architectures.
+    \item A reproducible evaluation repository containing retriever implementations for the controlled comparison of three RAG frameworks and the native or reference comparison of all five selected RAG systems.
+    \item A comparative analysis report investigating the impact of retrieval implementation and system-specific configurations on retrieval quality and computational efficiency.
 \end{enumerate}
 
 \subsection{Week-by-Week Plan}
@@ -207,18 +247,30 @@ Week-by-Week project plan is included in the Table~\ref{tab:project_plan}.
 \end{tabularx}
 \end{table*}
 
+% \begin{figure}[htbp]
+% \centering
+% % This is a placeholder for your pipeline image.
+% \framebox{\parbox{0.9\columnwidth}{\centering \vspace{2cm} [Pipeline Figure Placeholder] \\ Replace this with your actual figure \vspace{2cm}}}
+% \caption{Pipeline of the proposed solution concept.}
+% \label{fig:pipeline}
+% \end{figure}
 
+% \subsection{Metrics and Deliverables}
+% The metrics chosen before results exist are [Metric A] and [Metric B]. The 2--3 concrete success deliverables for this project are:
+% \begin{enumerate}
+%     \item Deliverable 1 description.
+%     \item Deliverable 2 description.
+%     \item Deliverable 3 description.
+% \end{enumerate}
 
 
 
 \section{Data Statement}
-The data used in this study comes from \hyperlink{HotpotQA reporsitory}{https://hotpotqa.github.io}.
-It is distributed under the CC BY-SA 4.0 licence. This dataset does not contain personal data.
+The data used in this study comes from \hyperlink{HotpotQA reporsitory}{https://hotpotqa.github.io}. It is distributed under the CC BY-SA 4.0 licence. This dataset does not contain personal data.
 
 
 \newpage
-\bibliographystyle{acl}
-\bibliography{bib-phase1}
+\printbibliography
 \onecolumn
 \appendix
 \section*{Appendix}
@@ -242,5 +294,5 @@ Tomasz & Literature review on comparison of RAG frameworks & 3 \\
 \label{tab:phase1_contributions}
 \end{table}
 \section{AI usage}
-Generative AI (Gemini 3.1 Pro) was used for creating LaTeX tables, grammar enhancement of the report and creating a PUML file of the described experimental pipeline.
+Generative AI was used for creating LaTeX tables, grammar enhancement of the report and creating a PUML file of the described experimental pipeline.
 \end{document}
