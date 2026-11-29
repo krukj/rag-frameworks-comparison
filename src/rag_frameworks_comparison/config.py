@@ -1,5 +1,6 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
-from typing import ClassVar
 
 SEED = 42
 CORPUS_PATH = "corpus"
@@ -8,23 +9,34 @@ EMBEDDINGS_PATH = "embeddings"
 RESULTS_PATH = "results"
 FRAMEWORKS = ["llama_index", "langchain", "flashrag"]
 
+
 @dataclass
-class MyDataset:
+class HFDataset:
     path: str
     split: str
     name: str | None = None
     revision: str | None = None
 
 
-DATASETS = {
-    "HOTPOTQA": MyDataset(
+@dataclass
+class BeirDataset:
+    path: str
+    qrels_path: str
+    qrels_split: str
+
+
+DatasetConfig = HFDataset | BeirDataset
+
+DATASETS: dict[str | DatasetConfig] = {
+    "HOTPOTQA": HFDataset( 
         path="hotpotqa/hotpot_qa",
         split="train",
         name="distractor",
     ),
-    "QASPER": MyDataset(
+    "QASPER": HFDataset(
         path="allenai/qasper", split="train", revision="refs/convert/parquet"
     ),
+    "NQ": BeirDataset(path="BeIR/nq", qrels_path="BeIR/nq-qrels", qrels_split="test"),
 }
 
 
