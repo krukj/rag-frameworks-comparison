@@ -1,5 +1,6 @@
 import json
 import logging
+from collections import defaultdict
 from pathlib import Path
 
 from datasets import load_dataset
@@ -10,10 +11,49 @@ from rag_frameworks_comparison.config import (
     CORPUS_PATH,
     DATASETS,
     SEED,
+    BeirDataset,
     DataConfig,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _build_nq(dataset: BeirDataset):
+    corpus = load_dataset(dataset.path, "corpus")["corpus"]
+    queries = load_dataset(dataset.path, "queries")["queries"]
+    qrels = load_dataset(dataset.qrels_path)[dataset.qrels_split]
+
+    queries_sample = queries.shuffle(seed=SEED).select(range(DataConfig.QUESTIONS_N))
+    queries_dict = {row["_id"]: row["text"] for row in queries_sample}
+
+    relevant_docs = defaultdict(dict)
+    for row in qrels:
+        if row["query-id"] in queries_dict and row["score"] > 0:
+            relevant_docs[row["query-id"]].add(row["corpus-id"])
+
+    needed = {cid for docs in relevant_docs.values() for cid in docs}
+    corpus_dict = {
+        row["_id"]: row
+        for row in corpus.filter(lambda x: x["_id"] in needed, num_proc=4)
+    }
+
+    seen = {
+        cid: Document(
+            page_content=d["text"],
+            metadata={"source": dataset.path, "title": d["title"], "doc_id": cid},
+        )
+        for cid, d in corpus_dict.items()
+    }
+    ground_truth = {
+        qid: {
+            "question": queries_dict[qid],
+            "type": "nq",
+            "supporting_ids": sorted(ids),
+            "supporting_titles": sorted({corpus_dict[c]["title"] for c in ids}),
+        }
+        for qid, ids in relevant_docs.items()
+    }
+    return seen, ground_truth
 
 
 def build_corpus(
@@ -24,62 +64,65 @@ def build_corpus(
         f"Building corpus and saving questions + answers for dataset {dataset_name}"
     )
     dataset = DATASETS[dataset_name]
-    ds = load_dataset(
-        path=dataset.path,
-        name=dataset.name,
-        split=dataset.split,
-        revision=dataset.revision,
-    )
-    # TODO add stratified sampling for HOTPOTQA
-    ds_sample = ds.shuffle(seed=SEED).select(range(DataConfig.QUESTIONS_N))
+    if dataset_name == "NQ":
+        seen, ground_truth = _build_nq(dataset)
 
-    docs = []
-    ground_truth = {}
-    source = dataset.path
-    seen = {}
-    if source == "hotpotqa/hotpot_qa":
-        for item in ds_sample:
-            q_id = item["id"]
-            context = item["context"]
-            ground_truth[q_id] = {
-                "question": item["question"],
-                "type": item["type"],
-                "supporting_titles": sorted(set(item["supporting_facts"]["title"])),
-            }
-            for title, sentences in zip(context["title"], context["sentences"]):
-                if title not in seen:
-                    seen[title] = Document(
-                        page_content=" ".join(sentences),
-                        metadata={"source": source, "title": title},
-                    )
-    elif source == "allenai/qasper":
-        for item in ds_sample:
-            title = item["title"]
-            if title in seen:
-                continue
+    else:
+        ds = load_dataset(
+            path=dataset.path,
+            name=dataset.name,
+            split=dataset.split,
+            revision=dataset.revision,
+        )
+        # TODO add stratified sampling for HOTPOTQA
+        ds_sample = ds.shuffle(seed=SEED).select(range(DataConfig.QUESTIONS_N))
 
-            sections = []
-            if abstract := item.get("abstract"):
-                sections.append(abstract)
-            for sec_name, paragraphs in zip(
-                item["full_text"]["section_name"], item["full_text"]["paragraphs"]
-            ):
-                body = "\n".join(p for p in paragraphs if p)
-                if body:
-                    sections.append(f"{sec_name}\n{body}" if sec_name else body)
-            seen[title] = Document(
-                page_content=" ".join(sections),
-                metadata={"source": source, "title": title},
-            )
-
-            for q_id, q in zip(item["qas"]["question_id"], item["qas"]["question"]):
+        ground_truth = {}
+        source = dataset.path
+        seen = {}
+        if source == "hotpotqa/hotpot_qa":
+            for item in ds_sample:
+                q_id = item["id"]
+                context = item["context"]
                 ground_truth[q_id] = {
-                    "question": q,
-                    "type": "qasper",
-                    "supporting_titles": [title],
+                    "question": item["question"],
+                    "type": item["type"],
+                    "supporting_titles": sorted(set(item["supporting_facts"]["title"])),
                 }
-            if len(ground_truth) >= DataConfig.QUESTIONS_N:
-                break
+                for title, sentences in zip(context["title"], context["sentences"]):
+                    if title not in seen:
+                        seen[title] = Document(
+                            page_content=" ".join(sentences),
+                            metadata={"source": source, "title": title},
+                        )
+        elif source == "allenai/qasper":
+            for item in ds_sample:
+                title = item["title"]
+                if title in seen:
+                    continue
+
+                sections = []
+                if abstract := item.get("abstract"):
+                    sections.append(abstract)
+                for sec_name, paragraphs in zip(
+                    item["full_text"]["section_name"], item["full_text"]["paragraphs"]
+                ):
+                    body = "\n".join(p for p in paragraphs if p)
+                    if body:
+                        sections.append(f"{sec_name}\n{body}" if sec_name else body)
+                seen[title] = Document(
+                    page_content=" ".join(sections),
+                    metadata={"source": source, "title": title},
+                )
+
+                for q_id, q in zip(item["qas"]["question_id"], item["qas"]["question"]):
+                    ground_truth[q_id] = {
+                        "question": q,
+                        "type": "qasper",
+                        "supporting_titles": [title],
+                    }
+                if len(ground_truth) >= DataConfig.QUESTIONS_N:
+                    break
 
     docs = list(seen.values())
 
