@@ -1,9 +1,9 @@
+import json
 import os
 import threading
-import psutil
-
-import json
 from pathlib import Path
+
+import psutil
 
 from rag_frameworks_comparison.config import RESULTS_PATH
 

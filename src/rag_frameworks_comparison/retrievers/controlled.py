@@ -1,11 +1,10 @@
 import json
+import re
 from pathlib import Path
 from unittest.mock import patch
 
 import faiss
 import numpy as np
-import re
-from rank_bm25 import BM25Okapi
 from flashrag.config import Config
 from flashrag.utils import get_retriever
 from langchain_core.documents import Document
@@ -14,6 +13,7 @@ from langchain_core.vectorstores import InMemoryVectorStore
 from llama_index.core import VectorStoreIndex
 from llama_index.core.embeddings import MockEmbedding
 from llama_index.core.schema import QueryBundle, TextNode
+from rank_bm25 import BM25Okapi
 
 from rag_frameworks_comparison.config import (
     CORPUS_PATH,

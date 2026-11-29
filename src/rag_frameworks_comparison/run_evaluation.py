@@ -5,22 +5,25 @@ import time
 
 import torch
 
-from rag_frameworks_comparison.config import DATASETS, FRAMEWORKS, BASELINES
+from rag_frameworks_comparison.config import BASELINES, DATASETS, FRAMEWORKS
 from rag_frameworks_comparison.evaluate import (
     load_corpus_and_embeds,
     load_docs_and_gt,
     run,
     run_native,
 )
+from rag_frameworks_comparison.memory_monitoring import (
+    MemoryMonitor,
+    save_resource_metrics,
+)
 from rag_frameworks_comparison.retrievers.controlled import (
+    BM25Retriever,
     FlashRAGRetriever,
     LangChainRetriever,
     LlamaRetriever,
     NumpyRetriever,
-    BM25Retriever,
 )
 from rag_frameworks_comparison.retrievers.native import *
-from rag_frameworks_comparison.memory_monitoring import MemoryMonitor, save_resource_metrics
 
 logger = logging.getLogger(__name__)
 
