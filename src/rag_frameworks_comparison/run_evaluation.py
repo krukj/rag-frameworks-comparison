@@ -14,6 +14,7 @@ from rag_frameworks_comparison.retrievers.controlled import (
     LangChainRetriever,
     LlamaRetriever,
     NumpyRetriever,
+    BM25Retriever,
 )
 from rag_frameworks_comparison.retrievers.native import *
 
@@ -53,11 +54,13 @@ def main():
     if args.mode == "controlled":
         corpus, embeds = load_corpus_and_embeds(dataset)
         chunks = corpus.chunks
+        questions = [item["question"] for item in corpus.ground_truth.values()]
         builders = {
             "numpy": lambda: NumpyRetriever(embeds, dataset),
             "llama_index": lambda: LlamaRetriever(embeds, dataset, chunks),
             "langchain": lambda: LangChainRetriever(embeds, dataset, chunks),
             "flashrag": lambda: FlashRAGRetriever(embeds, dataset, chunks),
+            "bm25": lambda: BM25Retriever(chunks, questions, dataset),
         }
         selected = args.framework or list(builders.keys())
 
