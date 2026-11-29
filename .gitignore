@@ -10,3 +10,4 @@ embeddings
 results
 .env
 output
+.DS_Store
