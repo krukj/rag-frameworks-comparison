@@ -21,6 +21,7 @@ dependencies = [
     "llama-index>=0.14.26",
     "llama-index-embeddings-huggingface>=0.9.0",
     "pandas>=3.1.1",
+    "psutil>=7.2.2",
     "pytest>=9.2.0",
     "rank-bm25>=0.2.2",
     "ruff>=0.17.3",

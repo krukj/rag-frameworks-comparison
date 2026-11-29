@@ -1,6 +1,9 @@
 import argparse
+import gc
 import logging
 import time
+
+import torch
 
 from rag_frameworks_comparison.config import DATASETS, FRAMEWORKS, BASELINES
 from rag_frameworks_comparison.evaluate import (
@@ -17,6 +20,7 @@ from rag_frameworks_comparison.retrievers.controlled import (
     BM25Retriever,
 )
 from rag_frameworks_comparison.retrievers.native import *
+from rag_frameworks_comparison.memory_monitoring import MemoryMonitor, save_resource_metrics
 
 logger = logging.getLogger(__name__)
 
@@ -67,12 +71,40 @@ def main():
         for name in selected:
             if name not in builders:
                 continue
-            t0 = time.perf_counter()
-            retriever = builders[name]()
-            init_s = time.perf_counter() - t0
+
+            init_monitor = MemoryMonitor()
+            init_monitor.start()
+
+            try:
+                t0 = time.perf_counter()
+                retriever = builders[name]()
+                init_s = time.perf_counter() - t0
+            finally:
+                init_monitor.stop()
+
             logger.info(f"{name} (init time: {init_s:.3f}s)")
+            logger.info(f"{name} init memory: {init_monitor.get_results()}")
+
             retriever.retrieve(0, 5)
-            run(retriever, name, dataset, corpus)
+
+            retrieval_monitor = MemoryMonitor()
+            retrieval_monitor.start()
+
+            try:
+                run(retriever, name, dataset, corpus)
+            finally:
+                retrieval_monitor.stop()
+
+            logger.info(f"{name} retrieval memory: {retrieval_monitor.get_results()}")
+
+            save_resource_metrics(
+                dataset=dataset,
+                mode=args.mode,
+                name=name,
+                init_s=init_s,
+                init_monitor=init_monitor,
+                retrieval_monitor=retrieval_monitor,
+            )
 
     elif args.mode == "native":
         docs = load_docs_and_gt(dataset)
@@ -86,12 +118,45 @@ def main():
         for name in selected:
             if name not in builders:
                 continue
-            t0 = time.perf_counter()
-            retriever = builders[name]()
-            init_s = time.perf_counter() - t0
+
+            init_monitor = MemoryMonitor()
+            init_monitor.start()
+
+            try:
+                t0 = time.perf_counter()
+                retriever = builders[name]()
+                init_s = time.perf_counter() - t0
+            finally:
+                init_monitor.stop()
+            
             logger.info(f"{name} (init time: {init_s:.3f}s)")
+            logger.info(f"{name} init memory: {init_monitor.get_results()}")
+
             retriever.retrieve("warmup query", 5)
-            run_native(retriever, name, dataset, docs)
+
+            retrieval_monitor = MemoryMonitor()
+            retrieval_monitor.start()
+
+            try:
+                run_native(retriever, name, dataset, docs)
+            finally:
+                retrieval_monitor.stop()
+
+            logger.info(f"{name} retrieval memory: {retrieval_monitor.get_results()}")
+
+            save_resource_metrics(
+                dataset=dataset,
+                mode=args.mode,
+                name=name,
+                init_s=init_s,
+                init_monitor=init_monitor,
+                retrieval_monitor=retrieval_monitor,
+            )
+
+            del retriever
+            gc.collect()
+            if torch.backends.mps.is_available():
+                torch.mps.empty_cache()
 
 
 if __name__ == "__main__":
