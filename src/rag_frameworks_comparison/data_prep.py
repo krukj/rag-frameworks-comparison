@@ -26,7 +26,7 @@ def _build_nq(dataset: BeirDataset):
     queries_sample = queries.shuffle(seed=SEED).select(range(DataConfig.QUESTIONS_N))
     queries_dict = {row["_id"]: row["text"] for row in queries_sample}
 
-    relevant_docs = defaultdict(dict)
+    relevant_docs = defaultdict(set)
     for row in qrels:
         if row["query-id"] in queries_dict and row["score"] > 0:
             relevant_docs[row["query-id"]].add(row["corpus-id"])
