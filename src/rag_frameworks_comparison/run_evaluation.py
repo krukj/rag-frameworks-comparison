@@ -12,6 +12,7 @@ from rag_frameworks_comparison.retrievers.controlled import (
     LangChainRetriever,
     LlamaRetriever,
     NumpyRetriever,
+    BM25Retriever,
 )
 from rag_frameworks_comparison.retrievers.native import *
 
@@ -22,6 +23,7 @@ logging.basicConfig(level=logging.INFO)
 def main():
     dataset = "HOTPOTQA"
     corpus, embeds = load_corpus_and_embeds(dataset)
+    questions = [item["question"] for item in corpus.ground_truth.values()]
     chunks = corpus.chunks
     docs = load_docs_and_gt(dataset)
 
@@ -30,6 +32,7 @@ def main():
         "llama_index": LlamaRetriever(embeds, dataset, chunks),
         "langchain": LangChainRetriever(embeds, dataset, chunks),
         "flashrag": FlashRAGRetriever(embeds, dataset, chunks),
+        "bm25": BM25Retriever(chunks, questions, dataset),
     }
 
     for name, retriever in retrievers.items():

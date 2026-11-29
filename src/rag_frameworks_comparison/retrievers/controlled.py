@@ -4,6 +4,8 @@ from unittest.mock import patch
 
 import faiss
 import numpy as np
+import re
+from rank_bm25 import BM25Okapi
 from flashrag.config import Config
 from flashrag.utils import get_retriever
 from langchain_core.documents import Document
@@ -158,3 +160,20 @@ class FlashRAGRetriever(BaseRetriever):
     def retrieve(self, query_idx: int, n: int) -> list[int]:
         docs = self.retriever.search(str(query_idx), num=n)
         return [int(d["id"]) for d in docs]
+
+class BM25Retriever:
+    def __init__(self, chunks: list[dict], questions: list[str], dataset: str):
+        self.dataset = dataset
+        self.questions = questions
+        tokenized_corpus = [self.tokenize(chunk["text"])for chunk in chunks]
+        self.bm25 = BM25Okapi(tokenized_corpus)
+
+    @staticmethod
+    def tokenize(text: str) -> list[str]:
+        return re.findall(r"\b\w+\b", text.lower())
+
+    def retrieve(self, query_idx: int, n: int) -> list[int]:
+        query = self.questions[query_idx]
+        scores = self.bm25.get_scores(self.tokenize(query))
+
+        return np.argsort(-scores)[:n].tolist()

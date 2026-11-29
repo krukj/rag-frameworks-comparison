@@ -4148,6 +4148,7 @@ dependencies = [
     { name = "llama-index-embeddings-huggingface" },
     { name = "pandas" },
     { name = "pytest" },
+    { name = "rank-bm25" },
     { name = "ruff" },
     { name = "sentence-transformers" },
 ]
@@ -4168,6 +4169,7 @@ requires-dist = [
     { name = "llama-index-embeddings-huggingface", specifier = ">=0.9.0" },
     { name = "pandas", specifier = ">=3.1.1" },
     { name = "pytest", specifier = ">=9.2.0" },
+    { name = "rank-bm25", specifier = ">=0.2.2" },
     { name = "ruff", specifier = ">=0.17.3" },
     { name = "sentence-transformers", specifier = ">=6.2.0" },
 ]
