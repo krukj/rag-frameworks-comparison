@@ -8,6 +8,7 @@ EMBEDDING_MODEL = "alphaedge-ai/Qwen3-Embedding-eng-16384"
 EMBEDDINGS_PATH = "embeddings"
 RESULTS_PATH = "results"
 FRAMEWORKS = ["llama_index", "langchain", "flashrag"]
+BASELINES = ["numpy", "bm25"]
 
 
 @dataclass

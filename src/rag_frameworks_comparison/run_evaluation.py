@@ -2,7 +2,7 @@ import argparse
 import logging
 import time
 
-from rag_frameworks_comparison.config import DATASETS, FRAMEWORKS
+from rag_frameworks_comparison.config import DATASETS, FRAMEWORKS, BASELINES
 from rag_frameworks_comparison.evaluate import (
     load_corpus_and_embeds,
     load_docs_and_gt,
@@ -40,7 +40,7 @@ def parse_args():
     parser.add_argument(
         "-fr",
         "--framework",
-        choices=FRAMEWORKS,
+        choices=FRAMEWORKS + BASELINES,
         nargs="+",
         help="Framework(s) to run experiment on",
     )
