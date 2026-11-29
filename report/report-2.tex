@@ -21,7 +21,7 @@
 % in the camera-ready version and ask you to change it back.
 
 
-\title{Editorial Tips\\NLP Course, Winter 2026/27}
+\title{Phase 2 --- Revised Review, PoC, EDA\\Project Report for NLP Course, Winter 2026/27}
 
 \author{Julia Kruk (submitted by) \\
   327290 \\
@@ -264,11 +264,57 @@ Week-by-Week project plan is included in the Table~\ref{tab:project_plan}.
 \end{table*}
 
 
-
-
 \section{Data Statement}
-The data used in this study comes from \hyperlink{HotpotQA reporsitory}{https://hotpotqa.github.io}. It is distributed under the CC BY-SA 4.0 licence. This dataset does not contain personal data.
+The data used in this study comes from the \href{https://hotpotqa.github.io}{HotpotQA repository} (CC BY-SA 4.0), \href{https://huggingface.co/datasets/allenai/qasper}{QASPER on HuggingFace} (CC BY 4.0), and \href{https://huggingface.co/datasets/BeIR/nq}{Natural Questions (BEIR) on HuggingFace} (CC BY-SA 3.0). All datasets are derived from publicly available sources (Wikipedia articles and published scientific papers) and do not contain private or sensitive personal data.
 
+\section{Experiment Plan and Settings}
+Building on the two-experiment design from Section~\ref{sec:exp_setup}, we specify the exact baselines, data splits, hyperparameters, and evaluation metrics below.
+
+\paragraph{Datasets and Splits.}
+Experiments are conducted on a fixed sample of 500 questions drawn from: the \texttt{train} split of HotpotQA (\texttt{distractor} setting, \texttt{seed=42});  the \texttt{train} split of QASPER; and from the \texttt{test} split of NQ. Since the study focuses strictly on unsupervised retrieval without model training, no train/validation/test partitioning is required; all sampled queries are evaluated against the corresponding document corpus.
+
+\paragraph{Baselines and Hyperparameters.}
+To anchor the comparison across two distinct method classes, we include a classical lexical baseline (BM25) alongside an exact dense encoder baseline (NumPy inner product over \texttt{Qwen3-Embedding-eng-16384}). Table~\ref{tab:controlled_retrievers} summarizes the configuration and hyperparameters for the controlled experiment (Experiment~1), while Table~\ref{tab:native_retrievers} details the setup for the native framework experiment (Experiment~2).
+
+\paragraph{Evaluation Metrics.}
+In both experiments, retrieval quality is evaluated at the document-title level ($k=3$) using Recall@$k$, AllGold@$k$ (fraction of queries for which all supporting documents appear in the top-$k$ results), Hit@$k$, and Mean Reciprocal Rank (MRR). Operational efficiency is measured via initialization/indexing time, query retrieval latency (mean and P95, recorded after a warm-up query), and peak memory usage during both indexing and retrieval.
+
+\begin{table*}[t]
+\centering
+\small
+\caption{Summary of evaluated retrieval systems in the controlled experiment (Experiment~1). All methods operate on identical text chunks (\texttt{chunk\_size=300}, \texttt{chunk\_overlap=50}, prefixed with document title) and retrieve $n=9$ chunks deduplicated to $k=3$ unique document titles. Dense methods share precomputed L2-normalized \texttt{Qwen3-Embedding-eng-16384} (\texttt{float32}) vectors.}
+\label{tab:controlled_retrievers}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{l l l X}
+\toprule
+\textbf{System} & \textbf{Method Class} & \textbf{Index / Backend} & \textbf{Retrieval Mechanism \& Implementation Details} \\
+\midrule
+BM25 (Baseline) & Classical (Sparse) & \texttt{BM25Okapi} (\texttt{rank\_bm25}) & Lexical scoring over regex-tokenized lowercase text (\texttt{\textbackslash b\textbackslash w+\textbackslash b}); no dense embeddings. \\
+NumPy (Baseline) & Dense Encoder & In-memory \texttt{np.ndarray} & Exact matrix--vector inner product (\texttt{chunk\_embeds @ query\_embed}) sorted with \texttt{np.argsort}. \\
+LlamaIndex & Dense Encoder & \texttt{VectorStoreIndex} & Precomputed embeddings attached to \texttt{TextNode} objects with \texttt{MockEmbedding}; queried via \texttt{QueryBundle}. \\
+LangChain & Dense Encoder & \texttt{InMemoryVectorStore} & Precomputed chunk vectors injected via custom \texttt{Embeddings} wrapper; queried with \texttt{similarity\_search\_by\_vector}. \\
+FlashRAG & Dense Encoder & FAISS \texttt{IndexFlatIP} & Prebuilt flat inner-product index and JSONL corpus; \texttt{STEncoder} patched with \texttt{PrecomputedFlashRAGEncoder} to serve cached query vectors. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Summary of evaluated retrieval systems in the native configuration experiment (Experiment~2). All systems ingest raw source documents (\texttt{docs.json}), use \texttt{Qwen3-Embedding-eng-16384} for online query and document encoding, and return up to $k=3$ deduplicated document titles.}
+\label{tab:native_retrievers}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{3.7cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{System} & \textbf{Chunking Strategy} & \textbf{Index / Backend} & \textbf{Embedding \& Retrieval Details} \\
+\midrule
+LlamaIndex & Default \texttt{SentenceSplitter} (1024 tokens, overlap 200) & \texttt{VectorStoreIndex} (in-memory) & Encoded via \texttt{HuggingFaceEmbedding}; automatic node parsing in \texttt{from\_documents}; queried via \texttt{as\_retriever(similarity\_top\_k=k)}. \\
+LangChain & Default \texttt{RecursiveCharacter\-TextSplitter} (4000 chars, overlap 200) & \texttt{InMemoryVectorStore} & Encoded via \texttt{HuggingFaceEmbeddings}; queried via \texttt{as\_retriever(search\_kwargs=\{"k": k\})} and \texttt{invoke(query)}. \\
+FlashRAG & Word-based fixed chunks (100 words, no overlap, title prefix) & FAISS \texttt{IndexFlatIP} + JSONL corpus & Offline corpus encoding with \texttt{SentenceTransformer} (L2-normalized, \texttt{float32}, \texttt{batch\_size=32}); online query encoding via \texttt{get\_retriever} (\texttt{fp32}). \\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \newpage
 \printbibliography
