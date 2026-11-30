@@ -8,6 +8,8 @@
 *.fdb_latexmk
 *.fls
 *.run.xml
+*.bbl*
+*.synctex*
 __pycache__
 corpus
 embeddings

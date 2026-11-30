@@ -1,0 +1,163 @@
+\onecolumn
+
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+
+\begin{xltabular}{\textwidth}{c >{\raggedright\arraybackslash}p{4.3cm} p{1.3cm} >{\raggedright\arraybackslash}X p{2.0cm}}
+\caption{Rebuttal to Q\&A questions.} \label{tab:rebuttal-qa} \\
+\toprule
+\textbf{\#} & \textbf{Remark (source)} & \textbf{Decision} & \textbf{Response and concrete change} & \textbf{Where} \\
+\midrule
+\endfirsthead
+
+\multicolumn{5}{l}{\tablename\ \thetable\ -- \textit{continued from previous page}} \\
+\toprule
+\textbf{\#} & \textbf{Remark (source)} & \textbf{Decision} & \textbf{Response and concrete change} & \textbf{Where} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{5}{r}{\textit{Continued on next page}} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+1
+& Does Recall@k count a hit when only one of two supporting paragraphs is retrieved, or only when both are? 
+& Fixed
+& Standard Recall@$k$ gives partial credit (1 of 2 = 0.5; both = 1.0). Added binary Hit@$k$ ($\ge$1 gold doc) and AllGold@$k$ (all gold docs) to separate partial vs. complete retrieval.
+& Sec.~\ref{sec:exp_plan_seetings} \\
+
+2
+& Which two datasets do you plan to add next to HotpotQA, and why those? 
+& Fixed
+& Added QASPER (long scientific papers) and BEIR/NQ (open-domain QA) to test diverse document lengths and domains beyond Wikipedia multi-hop.
+& Sec.~\ref{sec:datasets}, Sec.~\ref{sec:exp_plan_seetings} \\
+
+3
+& In native-settings, will you analyse individual components or only compare full systems? 
+& Deferred
+& Exp.~2 compares full native systems end-to-end, while Exp.~1 isolates the framework.
+& Sec.~\ref{sec:exp_plan_seetings} \\
+
+4
+& How did you design sampling to preserve the 80\% bridge / 20\% comparison split? 
+& Fixed
+& Fixed random sample ($n=500$, \texttt{seed=42}) preserves the $\sim$80/20 ratio (with stratified sampling).
+& Sec.~\ref{sec:exp_plan_seetings} \\
+
+5
+& Could differences between frameworks depend on using Qwen3-Embedding? 
+& Answered
+& In Exp.~1, exact inner-product search is invariant to the embedding model (only latency/memory differ). In Exp.~2, results reflect system and embedding model jointly; a second embedding model is deferred as future work.
+& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+
+6
+& In Exp.~1 (controlled), what specific differences in retrieval results do you expect? 
+& Answered
+& Almost identical quality, main differences should be in indexing time, query latency, and memory across backends.
+& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+
+7
+& Subset's paragraphs or full Wikipedia? How to read results against BEIR BM25 (0.603)? 
+& Fixed
+& We index only unique paragraphs from sampled HotpotQA contexts (not full Wikipedia), so scores are not directly comparable to BEIR; we include our own BM25 baseline on the exact same subset.
+& Sec.~\ref{sec:exp_plan_seetings}, Table~\ref{tab:controlled_retrievers} \\
+
+8
+& Why did you pick LangChain, LlamaIndex, FlashRAG, MiniRAG, and LongRAG? 
+& Answered
+& Chosen to contrast production frameworks (LangChain, LlamaIndex), a modular research toolkit (FlashRAG), long-unit retrieval (LongRAG), and lightweight graph retrieval (MiniRAG).
+& Sec.~1.2, Sec.~\ref{sec:exp_plan_seetings} \\
+
+9
+& What chunk size and top-$k$ in Exp.~1, and how were they chosen? 
+& Fixed
+& \texttt{chunk\_size=300}, \texttt{chunk\_overlap=50} (fits short Wikipedia paragraphs), retrieving $n=9$ chunks deduplicated to $k=3$ titles (2 gold docs + 1 margin).
+& Sec.~\ref{sec:exp_plan_seetings}, Table~\ref{tab:controlled_retrievers} \\
+
+10
+& Why Qwen3-Embedding? Concerned about HotpotQA train-split contamination? 
+& Deferred
+& Chosen for strong MTEB (Massive Text Embedding Benchmark) performance, and 16k context window (needed for QASPER/LongRAG). Exposure affects all dense systems equally; switching to HotpotQA \texttt{validation} in Phase~3 removes leakage.
+& Sec.~\ref{sec:exp_plan_seetings} \\
+
+11
+& How to compare MiniRAG (graph) and LongRAG (long units) fairly against chunk-based retrievers? 
+& Fixed
+& Unified document-title evaluation: all retrieved units (chunks, long units, or graph-linked passages) are mapped back to source document titles before computing metrics.
+& Sec.~\ref{sec:exp_setup} \\
+
+12
+& Once parsing, chunking, encoder, and top-$k$ are fixed, what drives gaps in Exp.~1? 
+& Answered
+& See \#6: vector index backend (FAISS \texttt{IndexFlatIP} vs. Python/NumPy in-memory stores); quality is a sanity check, efficiency (latency, memory) is the key differentiator.
+& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+
+13
+& In Exp.~2, how to compare LongRAG with chunk-based systems — equal text budget? 
+& Deferred
+& Primary comparison uses document-title metrics ($k=3$); retrieved token/character budget will be logged in Phase~3 to contextualize LongRAG's advantage.
+& Sec.~\ref{sec:exp_setup}, Sec.~\ref{sec:exp_plan_seetings} \\
+
+14
+& Do you plan to test scaling with progressively larger corpora? 
+& Deferred
+& Out of scope for Phase~2 PoC; possible implementation planned as a Phase~3 efficiency experiment on progressively larger NQ/HotpotQA subsets.
+& Sec.~\ref{sec:exp_plan_seetings} \\
+
+15
+& Will you analyse efficiency trade-offs depending on the number of queries after indexing? 
+& Deferred
+& Yes -- since indexing time ($T_{\text{init}}$) and per-query latency ($T_{\text{query}}$) are measured separately, Phase~3 will report break-even query counts via $T_{\text{init}} + Q \cdot T_{\text{query}}$.
+& Sec.~\ref{sec:exp_plan_seetings} \\
+
+16
+& Higher MRR vs. lower Recall@k on HotpotQA — how to interpret, which is more important? 
+& Answered
+& Means ranking one supporting doc at rank~1 while missing the second. For multi-hop QA, AllGold@$k$ and Recall@$k$ are more critical because both documents are needed.
+& Sec.~\ref{sec:exp_plan_seetings} \\
+
+17
+& Will you evaluate bridge and comparison questions separately? 
+& Deferred
+& Yes -- \texttt{ground\_truth.json} already records question \texttt{type} (\texttt{bridge} vs. \texttt{comparison}); per-type breakdown will be reported in Phase~3 error analysis.
+& Sec.~2.1, Sec.~\ref{sec:exp_plan_seetings} \\
+
+18
+& Why Recall@k, MRR, and Hit@k instead of BEIR's nDCG@10? 
+& Answered
+& Our labels are binary with $k=3$ and 1--2 gold docs per query; Recall@$k$, AllGold@$k$, and MRR directly measure multi-hop completeness, whereas nDCG@10 targets graded, deeper rankings.
+& Sec.~1.4, Sec.~\ref{sec:exp_plan_seetings} \\
+
+19
+& If frameworks return different chunks for identical parameters, will you analyze why? 
+& Fixed
+& Yes -- in Exp.~1 any discrepancy in retrieved chunk IDs is audited (checking similarity metric, vector normalization, and tie-breaking) against the NumPy and BM25 reference baselines.
+& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+
+20
+& In Exp.~1, won't LangChain, LlamaIndex, and FlashRAG give almost identical results? 
+& Answered
+& See \#6 \& \#12: near-identical quality is expected and validates implementation parity, while indexing time, query latency, and memory reveal architectural overhead.
+& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+
+21
+& Which two other datasets will you add, and why those? 
+& Fixed
+& Duplicate of \#2: QASPER (long scientific papers) and BEIR/NQ (open-domain QA).
+& Sec.~4, Sec.~\ref{sec:exp_plan_seetings} \\
+
+22
+& How will you map MiniRAG and LongRAG outputs to HotpotQA supporting facts? 
+& Fixed
+& Duplicate of \#11: all retrieved units are mapped to their source document titles for unified document-level evaluation.
+& Sec.~\ref{sec:exp_setup} \\
+
+\end{xltabular}
+\endgroup
+
+\twocolumn
