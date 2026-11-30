@@ -4,6 +4,10 @@
 *.out
 *.bbl
 *.blg
+*.bcf
+*.fdb_latexmk
+*.fls
+*.run.xml
 __pycache__
 corpus
 embeddings

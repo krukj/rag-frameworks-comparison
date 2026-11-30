@@ -1,0 +1,33 @@
+\begin{abstract}
+Retrieval-Augmented Generation (RAG)
+systems have evolved rapidly, resulting
+in a increase of diverse frameworks such
+as LangChain, LlamaIndex, MiniRAG,
+FlashRAG, and LongRAG. While these
+frameworks offer various retrieval and
+generation strategies, isolating and com-
+paring the exact impact of their underlying
+architectures on the retrieval stage remains
+a challenge. To address this gap, this
+project proposes a systematic, controlled
+evaluation of the retriever components
+across these five distinct frameworks. By
+maintaining strict consistency in text pars-
+ing, chunking strategies, embedding mod-
+els, and retrieval depth (top-k), we aim
+to isolate the architectural factors influ-
+encing retrieval performance. The exper-
+iments will be conducted on a challenging
+benchmark of 150–200 multi-hop reason-
+ing questions sampled from the HotpotQA
+dataset. The frameworks will be evalu-
+ated using both retrieval quality metrics
+(Recall@k, MRR, Context Hit Rate) and
+operational efficiency measures (retrieval
+latency, indexing time, API/token costs).
+The final deliverables will include a repro-
+ducible evaluation repository and a com-
+parative analysis report attributing perfor-
+mance and efficiency differences directly
+to the frameworks’ structural designs.
+\end{abstract}
