@@ -1,0 +1,43 @@
+\section{Exploratory Data Analysis}\label{sec:eda}
+
+To validate data integrity and characterize how corpus properties interact with our retrieval setups (Section~\ref{sec:exp_plan_seetings}), we conducted an exploratory data analysis (EDA) across the full raw splits of HotpotQA, QASPER, and Natural Questions (NQ), from which our evaluation subsets ($N = 500$ queries per dataset, \texttt{seed=42}) are sampled.
+
+
+\subsection{Cross-Dataset Structural Comparison}
+Although all three benchmarks evaluate question-answering retrieval, they differ substantially in document granularity, query formulation, and corpus scale (Table~\ref{tab:eda_raw_comparison}).
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Summary statistics of the raw splits evaluated in our benchmark: HotpotQA (\texttt{train}, \texttt{distractor}), QASPER (\texttt{train}), and Natural Questions (\texttt{test} split from BEIR). Context length is measured in characters per query context (10 paragraphs for HotpotQA, full paper for QASPER) or per corpus passage (NQ).}
+\label{tab:eda_raw_comparison}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{} l l r r >{\raggedleft\arraybackslash}X >{\raggedleft\arraybackslash}X @{}}
+\toprule
+\textbf{Dataset} & \textbf{Evaluated Split} & \textbf{Queries} & \textbf{Source Docs} & \textbf{Query Words (Mean / P50 / P95)} & \textbf{Context Chars (P50 / P95)} \\
+\midrule
+HotpotQA & \texttt{train} (\texttt{distractor}) & $90\,447$ & $90\,447$ & $17.8$ / $15$ / $36$ & $5\,329$ / $8\,086$ \\
+QASPER & \texttt{train} (full papers) & $2\,593$ & $888$ & $8.4$ / $8$ / $15$ & $24\,283$ / $47\,786$ \\
+Natural Questions & \texttt{test} (BEIR) & $3\,452$ & $2\,681\,468$ & $9.2$ / $9$ / $13$ & $403$ / $1\,140$ \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Label and Reasoning-Type Distributions}
+Inspecting raw ground-truth annotations reveals structural imbalances that directly govern document-level retrieval difficulty:
+
+\begin{itemize}
+    \item \textbf{HotpotQA (\texttt{train}):} Multi-hop questions split into \textit{bridge} reasoning ($80.70\%$) and \textit{comparison} reasoning ($19.30\%$). Across difficulty tiers, \textit{bridge (medium)} dominates at $50.94\%$ ($46\,074$ queries), followed by \textit{bridge (easy)} ($15.99\%$), \textit{bridge (hard)} ($13.77\%$), \textit{comparison (medium)} ($11.87\%$), \textit{comparison (easy)} ($3.88\%$), and \textit{comparison (hard)} ($3.55\%$). Because every query requires retrieving two distinct supporting Wikipedia titles, AllGold@$3$ serves as a strict test of multi-hop coverage. (Note: the public \texttt{test} split omits ground-truth labels and supporting facts, motivating our use of \texttt{train}.)
+    \item \textbf{QASPER (\texttt{train}):} Each query maps to a single research paper (\texttt{supporting\_titles} cardinality $= 1$), meaning Recall@$k$, Hit@$k$, and AllGold@$k$ coincide at the document-title level. Answer types in the \texttt{train} split comprise \textit{extractive} ($50.67\%$, $1\,314$ queries), \textit{abstractive} ($23.52\%$, $610$), \textit{yes/no} ($15.31\%$, $397$), and \textit{unanswerable} ($10.49\%$, $272$). Retaining abstractive and unanswerable queries still tests whether the retriever identifies the correct source paper, though it reduces surface-level lexical overlap with the document text.
+    \item \textbf{Natural Questions (\texttt{test}):} Queries represent open-domain factoid questions paired with human-annotated relevant Wikipedia passages from the BEIR \texttt{qrels} mapping.
+\end{itemize}
+
+\subsection{Duplicates, Cross-Split Leakage, and Preprocessing Checks}
+We audited all available splits (\texttt{train}, \texttt{validation}, and \texttt{test}) for duplicate records, cross-split leakage, and chunking artifacts:
+
+\begin{itemize}
+    \item \textbf{Intra-Split Duplicates:} Exact-ID deduplication confirmed $0$ duplicate identifiers across every split of all three datasets. After lowercasing and whitespace normalization, exact duplicate question strings are absent in NQ ($0.00\%$) and negligible in HotpotQA ($0.01\%$, $8$ of $90\,447$ in \texttt{train}; $0.00\%$ in \texttt{validation}). In QASPER, normalized question duplication reaches $6.05\%$ in \texttt{train} ($157/2\,593$), $6.57\%$ in \texttt{validation} ($66/1\,005$), and $7.37\%$ in \texttt{test} ($107/1\,451$). Inspection confirms these are not data errors, but recurring domain-standard questions asked independently across different papers (e.g., \textit{``What datasets are used?''} or \textit{``What are the baselines?''}).
+    \item \textbf{Cross-Split Leakage:} In HotpotQA, \texttt{train} and \texttt{validation} exhibit $0$ overlapping IDs and $0.00\%$ normalized question overlap. In QASPER, paper-level partitioning is strictly enforced ($0$ overlapping paper titles across \texttt{train}, \texttt{validation}, and \texttt{test}), while normalized question text overlap ($7.14\%$ between \texttt{train} and \texttt{validation}; $5.21\%$ between \texttt{train} and \texttt{test}) again stems exclusively from generic template questions paired with distinct papers. Furthermore, because our study evaluates zero-shot retrieval without fine-tuning encoders on any split (Section~\ref{sec:exp_plan_seetings}), cross-split overlap cannot inflate retrieval metrics.
+    \item \textbf{Chunking and Prefix Overhead:} Prepending \texttt{Title: <title>\textbackslash n} to every chunk aids entity disambiguation during retrieval, while tokenizing with \texttt{Qwen3-Embedding} verifies that $100\%$ of controlled chunks (\texttt{chunk\_size=300}, \texttt{chunk\_overlap=50}) fit well below the $16\,384$-token context window without truncation.
+\end{itemize}
