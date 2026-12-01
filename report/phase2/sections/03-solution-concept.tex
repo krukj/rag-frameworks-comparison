@@ -11,9 +11,7 @@ The first research question focuses on differences between framework implementat
 
 \subsection{Experimental Setup}\label{sec:exp_setup}
 The experiments will be conducted on a benchmark of 1500 questions sampled from the HotpotQA, QASPER, and Natural Questions datasets (500 questions sampled from each).
-The experimental setup will hold the following components strictly constant across all implementations: parsing algorithms, text chunking strategies, the embedding model, and retrieval depth (top-$k$). The diagram of the system is shown in Figure \ref{fig:arch}.
-
-The initial experimental design proposed in Phase 1 assumed identical settings across all evaluated systems. However, due to architectural differences between general-purpose RAG frameworks and specialised retrieval approaches, the experimental design was extended to include two complementary experiments: a controlled comparison and a comparison under native or reference configurations.
+The diagram of the system is shown in Figure \ref{fig:arch}. Due to architectural differences between general-purpose RAG frameworks and specialised retrieval approaches, the experimental design includes two complementary experiments: a controlled comparison (parsing algorithms, text chunking strategies, the embedding model, and retrieval depth (top-$k$)) and a comparison under native or reference configurations.
 
 \subsubsection{Experiment 1 – Controlled Configuration}
 The first experiment aims to isolate the effect of the retrieval implementation on retrieval quality and computational efficiency. It includes three general-purpose RAG frameworks and toolkits: LangChain, LlamaIndex, and FlashRAG.
@@ -49,7 +47,7 @@ The results of this experiment reflect the combined effect of retrieval architec
 \subsection{Metrics and Deliverables}
 The evaluation will rely on retrieval-related metrics:
 \begin{itemize}
-    \item \textbf{Retrieval Quality:} Recall@k, MRR, Context Hit Rate, and AllGold@k.
+    \item \textbf{Retrieval Quality:} Recall@k, MRR, Hit@k, and AllGold@k.
     \item \textbf{Efficiency:} Retrieval latency, indexing time, and memory usage.
 \end{itemize}
 

@@ -1,16 +1,32 @@
 \section{Datasets and Their Status}\label{sec:datasets}
-The experiments will use subsets of 500 questions from 3 datasets:
+The experiments use subsets of up to 500 questions from each of the three datasets below; the realised sample sizes are reported in the exploratory data analysis (Section~\ref{sec:eda}). Corpus construction is described in Section~\ref{sec:exp_plan_seetings}.
+
 \subsection{HotpotQA}
 \begin{itemize}
-    \item \textbf{Status:} READY 
-    \item \textbf{Size:} 112\,779 items in total; a fixed subset of approx. 500 questions will be sampled for the evaluation benchmark.
-    \item \textbf{Label definition:} The ground truth consists of a textual answer span and a list of supporting facts (specific sentences from the context) required for multi-hop reasoning.
-    \item \textbf{Class balance:} Question types are naturally imbalanced, with 'bridge' reasoning questions constituting approx. 80\% and 'comparison' questions approx. 20\%.
-    \item \textbf{Licence:} CC BY-SA 4.0
-    \item \textbf{How obtained:} Downloaded from the official repository.
+    \item \textbf{Status:} READY (requires sampling of 500 questions).
+    \item \textbf{Size:} 90.4k questions in the \texttt{train} split (7.4k in \texttt{validation}), \texttt{distractor} setting; 500 questions are sampled from \texttt{train} together with their 10 context paragraphs.
+    \item \textbf{Label definition:} The original ground truth consists of an answer span and supporting facts (sentences) required for multi-hop reasoning. For retrieval we use the titles of the documents containing the supporting facts (usually 2 per question).
+    \item \textbf{Class balance:} Question types are imbalanced: approx.\ 80\% `bridge' and 20\% `comparison'. Sampling is uniform at random, so this ratio is preserved only in expectation.
+    \item \textbf{Licence:} CC BY-SA 4.0.
+    \item \textbf{How obtained:} Downloaded with the HuggingFace \texttt{datasets} library.
 \end{itemize}
 
 \subsection{QASPER}
-% TODO 
-\subsection{Natural Questions}
-% TODO 
+\begin{itemize}
+    \item \textbf{Status:} READY (requires sampling of questions).
+    \item \textbf{Size:} 5.0k questions over 1.6k papers (2.6k / 1.0k / 1.5k questions in train / validation / test); questions are collected from the shuffled \texttt{train} split until 500 are reached.
+    \item \textbf{Label definition:} The original ground truth consists of an answer and evidence passages. For retrieval, the gold label is the paper the question refers to (a single title).
+    \item \textbf{Class balance:} Questions are `specific' (66.7\%) or `general' (33.3\%). Answer types: extractive (51.8\%), abstractive (24.2\%), yes/no (13.9\%), unanswerable (10.2\%). Evidence types (not mutually exclusive): text (81.6\%), table/figure (11.6\%), none (12.8\%).
+    \item \textbf{Licence:} CC BY 4.0.
+    \item \textbf{How obtained:} Downloaded with the HuggingFace \texttt{datasets} library.
+\end{itemize}
+
+\subsection{Natural Questions (BEIR)}
+\begin{itemize}
+    \item \textbf{Status:} READY (requires sampling of 500 questions).
+    \item \textbf{Size:} 3.45k test queries and a corpus of 2.68M Wikipedia passages; 500 queries are sampled from \texttt{test}, and only their relevant passages form our corpus.
+    \item \textbf{Label definition:} Binary relevance judgements (qrels) linking a query to its relevant passage(s); no answer spans. The gold label for evaluation is the title of the relevant article.
+    \item \textbf{Class balance:} Not applicable (no class labels); almost every query has a single relevant passage. Queries without a positive judgement are dropped.
+    \item \textbf{Licence:} CC BY-SA 3.0.
+    \item \textbf{How obtained:} Downloaded with the HuggingFace \texttt{datasets} library (\texttt{BeIR/nq}).
+\end{itemize}
