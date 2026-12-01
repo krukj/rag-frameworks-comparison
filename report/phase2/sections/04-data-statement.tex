@@ -1,3 +1,23 @@
 
-\section{Data Statement}
-The data used in this study comes from the \href{https://hotpotqa.github.io}{HotpotQA repository} (CC BY-SA 4.0), \href{https://huggingface.co/datasets/allenai/qasper}{QASPER on HuggingFace} (CC BY 4.0), and \href{https://huggingface.co/datasets/BeIR/nq}{Natural Questions (BEIR) on HuggingFace} (CC BY-SA 3.0). All datasets are derived from publicly available sources (Wikipedia articles and published scientific papers) and do not contain private or sensitive personal data. Which means that the project does not process any sensitive data.
+\section{Data Statement}\label{sec:data_statement}
+The data used in this study comes from the \href{https://hotpotqa.github.io}{HotpotQA repository} (CC BY-SA 4.0), \href{https://huggingface.co/datasets/allenai/qasper}{QASPER on HuggingFace} (CC BY 4.0), and \href{https://huggingface.co/datasets/BeIR/nq}{Natural Questions (BEIR) on HuggingFace} (CC BY-SA 3.0). 
+All datasets are derived from publicly available sources
+(Wikipedia articles and published scientific papers).
+They may contain personal data, such as names and
+biographical information about real individuals.
+However, the data is used exclusively for retrieval
+evaluation, without individual profiling or targeted
+collection of personal information.
+
+The prepared dataset subsets are used exclusively for
+the project experiments and are not redistributed.
+The code and sampling configuration allow the subsets
+to be reconstructed from the original public datasets.
+
+All currently implemented retrieval systems run locally
+without external inference APIs or API keys. The same
+approach is planned for the remaining systems, including
+MiniRAG, which will be configured to use locally hosted
+models rather than external model providers. Therefore,
+no dataset content is expected to be transmitted to
+external inference services throughout the project.

@@ -30,3 +30,6 @@ The experiments use subsets of up to 500 questions from each of the three datase
     \item \textbf{Licence:} CC BY-SA 3.0.
     \item \textbf{How obtained:} Downloaded with the HuggingFace \texttt{datasets} library (\texttt{BeIR/nq}).
 \end{itemize}
+
+\subsection{Benchmark Construction and Relevance Labels}\label{sec:benchmark}
+The evaluation benchmark is a fixed random sample of questions drawn from the datasets described above (see Section~\ref{sec:exp_plan_seetings} for the split, seed and sample size). No manual annotation is required. Relevance labels are derived deterministically from the gold annotations that each dataset already provides: the supporting facts for HotpotQA, and the evidence annotations and relevance judgments for QASPER and NQ. A retrieved unit is relevant if it belongs to a source document marked as gold for the question. The benchmark is therefore a reproducible sample of existing resources rather than a newly collected one.

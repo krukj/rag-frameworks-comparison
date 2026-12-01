@@ -1,21 +1,213 @@
 \appendix
-\section{Contributions}
-\begin{table}[h]
+\section{Project Timeline}
+\label{sec:project_timeline}
+
+Table~\ref{tab:project_timeline} presents the week-by-week
+project timeline, including completed and planned activities
+until 13 January 2027, withand one owner per task.
+
+\begin{table*}[!t]
 \centering
-\caption{Contributions -- Phase 2.}\vspace{8pt}
-\label{tab:phase2_contributions}
-\begin{tabularx}{\textwidth}{l X c}
+\caption{Week-by-week project timeline and individual task allocation.}
+\label{tab:project_timeline}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\textwidth}{p{1.8cm} X X X}
 \toprule
-\textbf{Team Member} & \textbf{Phase 2 Contributions} & \textbf{Hours} \\
+\textbf{Week}
+& \textbf{Julia}
+& \textbf{Nadia}
+& \textbf{Tomasz} \\
 \midrule
-Julia & Dataset preprocessing (HotpotQA, QASPER, NQ), creating corpuses, sampling questions, creating embeddings ,  evaluation pipeline and metrics (\texttt{evaluate.py}, \texttt{run\_evaluation.py}), implementation of LlamaIndex, LangChain, and FlashRAG retrievers (native), Experiment Plan,  Rebuttal of Q\&A & 15 \\
-\addlinespace[6pt]
-Nadia & BM25 and NumPy baselines, implementation of LlamaIndex retriever (controlled), implementation of memory monitoring, latency measurements, Rebuttal of the feedback & 15 \\
-\addlinespace[6pt]
-Tomasz & Exploratory data analysis, implementation of LangChain retriever (controlled), Project structure, Presentation slides and test  & 10 \\
+
+05.10--11.10
+& Dataset literature review
+& RAG literature review
+& Review of RAG frameworks \\
+\addlinespace[3pt]
+
+12.10--18.10
+& HotpotQA dataset analysis
+& Review of retrieval evaluation metrics
+& Review of framework comparison studies \\
+\addlinespace[3pt]
+
+19.10--25.10
+& MiniRAG, FlashRAG and LongRAG review
+& LangChain and LlamaIndex review
+& Analysis of published framework comparisons \\
+\addlinespace[3pt]
+
+26.10--01.11
+& Experimental pipeline design
+& Evaluation methodology
+& Comparison of framework capabilities \\
+\addlinespace[3pt]
+
+02.11--08.11
+& Solution concept refinement
+& Literature review finalization
+& Framework comparison finalization \\
+\addlinespace[3pt]
+
+09.11--15.11
+& Phase 1 report preparation
+& Phase 1 report preparation
+& Phase 1 report preparation \\
+\addlinespace[3pt]
+
+16.11--22.11
+& Dataset preprocessing, corpus construction
+and question sampling
+& BM25 and NumPy baseline implementation
+& Project structure and initial EDA \\
+\addlinespace[3pt]
+
+23.11--29.11
+& Embedding generation, evaluation pipeline
+and native retrievers
+& Controlled LlamaIndex retriever,
+memory and latency monitoring
+& Controlled LangChain retriever and EDA \\
+\addlinespace[3pt]
+
+30.11--06.12
+& Experiment settings, native retriever
+finalization and Q\&A rebuttal
+& Experimental plan revision, feedback
+rebuttal and PoC evaluation
+& EDA finalization, presentation slides
+and testing \\
+\addlinespace[3pt]
+
+07.12--13.12
+& LongRAG and MiniRAG integration
+& Selection and integration of at least two
+encoder-based embedding models
+& Extension of controlled retrieval pipelines \\
+\addlinespace[3pt]
+
+14.12--20.12
+& Preparation of training and evaluation datasets
+& Embedding model fine-tuning
+& Experimental pipeline testing \\
+\addlinespace[3pt]
+
+21.12--27.12
+& Native retriever testing
+& Evaluation of fine-tuned and pretrained models
+& Controlled retriever testing \\
+\addlinespace[3pt]
+
+28.12--03.01
+& Native framework experiments
+& Embedding model comparison
+& Controlled framework experiments \\
+\addlinespace[3pt]
+
+04.01--10.01
+& Retrieval quality and error analysis
+& Statistical analysis and interpretation
+& Computational efficiency analysis
+and visualization \\
+\addlinespace[3pt]
+
+11.01--13.01
+& Final report and methodology revision
+& Final results and conclusions
+& Final presentation preparation \\
+
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
+
+\section{Contributions}
+\label{sec:contributions}
+
+\begin{table*}[!t]
+\centering
+\caption{Contributions -- Phase 1.}
+\label{tab:phase1_contributions}
+
+\small
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\textwidth}{l X c}
+\toprule
+\textbf{Team Member} 
+& \textbf{Phase 1 Contributions} 
+& \textbf{Hours} \\
+\midrule
+
+Julia
+& Literature review on datasets, HotpotQA dataset analysis,
+literature review on MiniRAG, FlashRAG, and LongRAG,
+experimental pipeline design
+& 3 \\
+\addlinespace[6pt]
+
+Nadia
+& Literature review on RAG and evaluation metrics,
+literature review on LangChain and LlamaIndex
+& 3 \\
+\addlinespace[6pt]
+
+Tomasz
+& Literature review on comparison of RAG frameworks
+& 3 \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+\begin{table*}[!t]
+\centering
+\caption{Contributions -- Phase 2.}
+\label{tab:phase2_contributions}
+
+\small
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\textwidth}{l X c}
+\toprule
+\textbf{Team Member}
+& \textbf{Phase 2 Contributions}
+& \textbf{Hours} \\
+\midrule
+
+Julia
+& Dataset preprocessing (HotpotQA, QASPER, NQ),
+corpus construction, question sampling, embedding generation,
+evaluation pipeline and metrics
+(\texttt{evaluate.py}, \texttt{run\_evaluation.py}),
+implementation of LlamaIndex, LangChain, and FlashRAG
+retrievers (native), Experiment Settings, Rebuttal of Q\&A
+& 15 \\
+\addlinespace[6pt]
+
+Nadia
+& BM25 and NumPy baselines, implementation of LlamaIndex
+retriever (controlled), implementation of memory monitoring,
+latency measurements, Experimental Plan,
+Rebuttal of the feedback
+& 15 \\
+\addlinespace[6pt]
+
+Tomasz
+& Exploratory data analysis, implementation of LangChain
+retriever (controlled), Project structure,
+Presentation slides and test
+& 10 \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \section{AI usage}
-Generative AI (Gemini 3.1 Pro) was used for creating LaTeX tables, grammar enhancement of the report and creating a PUML file of the described experimental pipeline.
+Generative AI (Gemini 3.1 Pro) was used for creating LaTeX tables, grammar enhancement of the report and creating a PlantUML (.puml) file of the described experimental pipeline.

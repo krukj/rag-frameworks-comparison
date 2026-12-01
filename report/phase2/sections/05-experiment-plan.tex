@@ -1,12 +1,12 @@
 \section{Experiment Plan and Settings}\label{sec:exp_plan_seetings}
 Building on the two-experiment design from Section~\ref{sec:exp_setup}, we specify the exact baselines, data splits, hyperparameters, and evaluation metrics below.
 
-\paragraph{Datasets and Splits.}
+\subsection{Datasets and Splits}\label{sec:datasets_splits}
 Experiments are conducted on fixed samples of up to 500 questions drawn from: the \texttt{train} split of HotpotQA (\texttt{distractor} setting, \texttt{seed=42});  the \texttt{train} split of QASPER; and from the \texttt{test} split of NQ.
 HotpotQA was selected for its multi-hop questions, QASPER -- because of its long scientific papers, and NQ because it is an open-domain QA.
 Since the study focuses strictly on unsupervised retrieval without model training, no train/validation/test partitioning is required; all sampled queries are evaluated against the corresponding document corpus.
 
-\paragraph{Corpus Construction.}
+\subsection{Corpus Construction}\label{sec:corpus}
 For every dataset the retrieval corpus is built only from documents attached to the sampled questions, not from the full source collection (e.g.\ full Wikipedia). All samples use the same seed (\texttt{seed=42}).
 \textit{HotpotQA:} 500 questions are sampled uniformly at random, without stratification by question type, so the 80/20 bridge/comparison ratio is preserved only in expectation (the realised ratio is reported in the EDA). The corpus consists of the unique paragraphs (deduplicated by title) from the 10 context paragraphs of every sampled question (2 gold and 8 distractors), pooled across all questions. The gold labels are the titles of the supporting facts.
 \textit{QASPER:} papers are shuffled and their questions are collected until 500 questions are reached (all questions of the last paper are kept, so the count may slightly exceed 500). Each paper (abstract and full text) is one document, and the gold label is the paper the question refers to (a single title).
@@ -14,16 +14,16 @@ For every dataset the retrieval corpus is built only from documents attached to 
 In Experiment~1 the documents are split into chunks with \texttt{RecursiveCharacterTextSplitter} (300 characters, overlap 50) and each chunk is prefixed with \texttt{Title: <document title>}; in Experiment~2 each system receives the raw documents (\texttt{docs.json}) and applies its own segmentation. The realised numbers of questions, documents and chunks are reported in the exploratory data analysis.
 
 
-\paragraph{Baselines and Hyperparameters.}
+\subsection{Baselines and Hyperparameters}
 To anchor the comparison across two distinct method classes, we include a classical lexical baseline (BM25) alongside an exact dense encoder baseline (NumPy inner product over \texttt{Qwen3-Embedding-eng-16384}). Table~\ref{tab:controlled_retrievers} summarizes the configuration and hyperparameters for the controlled experiment (Experiment~1), while Table~\ref{tab:native_retrievers} details the setup for the native framework experiment (Experiment~2).
 LongRAG and MiniRAG are not part of the proof of concept; they will be added to Experiment~2 in Phase~3.
 
 
-\paragraph{Evaluation Metrics.}
-In both experiments, retrieval quality is evaluated at the document-title level ($k=3$) using Recall@$k$, AllGold@$k$ (fraction of queries for which all supporting documents appear in the top-$k$ results), Hit@$k$, and Mean Reciprocal Rank (MRR). Operational efficiency is measured via initialization/indexing time, query retrieval latency (mean and P95, recorded after a warm-up query), and peak memory usage during both indexing and retrieval.
+\subsection{Evaluation Metrics}\label{sec:evaluation_metrics}
+In both experiments, retrieval quality is evaluated at the document-title level with a fixed cutoff of $k=3$. Recall@$3$ is selected as the primary retrieval quality metric, as it measures the proportion of relevant documents retrieved and allows for partial credit in multi-hop retrieval. AllGold@$3$, Hit@$3$, and Mean Reciprocal Rank (MRR) are reported as complementary metrics. Operational efficiency is measured via initialization/indexing time, query retrieval latency (mean and P95, recorded after a warm-up query), and peak memory usage during both indexing and retrieval.
 Formally, for a query $q$ with gold titles $G_q$ and a ranked list $R_q$ of the top $k$ unique titles (the top $n=9$ retrieved chunks mapped to their titles and deduplicated in rank order): $\mathrm{Recall@}k=|G_q\cap R_q|/|G_q|$, $ \mathrm{Hit@}k=\mathds{1}[|G_q\cap R_q|\geq 1]$, $\mathrm{AllGold@}k=\mathds{1}[G_q\subseteq R_q]$, and $\mathrm{RR}=1/r$, where $r$ is the rank of the first gold title in $R_q$ (0 if none); all metrics are averaged over queries. Recall@$k$ gives partial credit for retrieving one of two HotpotQA supporting documents, Hit@$k$ and AllGold@$k$ separate partial from complete multi-hop retrieval. For QASPER ($|G_q|=1$) and typically for NQ, the three metrics coincide.
 
-\paragraph{Limitations.}
+\subsection{Limitations}
 (i) All dense systems share one embedding model (Qwen3-Embedding), so absolute scores may depend on it, and a possible overlap with its training data (e.g.\ HotpotQA) cannot be excluded; relative differences between systems are not affected by the choice of encoder. (ii) The corpora are small and built from the sampled questions only (for NQ, from gold passages only), so the task is easier than retrieval over the full collection and the scores are not comparable to published BEIR results. (iii) QASPER questions of one paper are not independent. (iv) Evaluation is at the title level, so retrieval of the correct paragraph or sentence within a document is not verified.
 
 \begin{table*}[t]

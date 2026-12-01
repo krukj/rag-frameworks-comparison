@@ -1,7 +1,7 @@
-\section{Solution Concept and Experimental Plan}
+\section{Solution Concept and Experimental Plan}\label{sec:solution_concept_exp_plan}
 The evaluation will compare traditional frameworks (LangChain, LlamaIndex) with other RAG systems (MiniRAG, FlashRAG, LongRAG) (updated in Section~\ref{sec:exp_setup}). The experiments will be conducted only on the retriever part of the RAG architecture.
 
-\subsection{Research Questions}
+\subsection{Research Questions}\label{sec:rqs}
 The main objective of this study is to investigate how the choice of a RAG framework or RAG approach affects retrieval quality and computational efficiency. To distinguish the effect of retrieval implementation from the differences resulting from system-specific configurations, two research questions are formulated:
 \begin{itemize}
     \item \textbf{RQ1}: To what extent does the choice of RAG framework affect retrieval quality and computational efficiency under controlled experimental settings?
@@ -13,7 +13,7 @@ The first research question focuses on differences between framework implementat
 The experiments will be conducted on a benchmark of 1500 questions sampled from the HotpotQA, QASPER, and Natural Questions datasets (500 questions sampled from each).
 The diagram of the system is shown in Figure \ref{fig:arch}. Due to architectural differences between general-purpose RAG frameworks and specialised retrieval approaches, the experimental design includes two complementary experiments: a controlled comparison (parsing algorithms, text chunking strategies, the embedding model, and retrieval depth (top-$k$)) and a comparison under native or reference configurations.
 
-\subsubsection{Experiment 1 – Controlled Configuration}
+\subsubsection{Experiment 1 – Controlled Configuration}\label{sec:exp1}
 The first experiment aims to isolate the effect of the retrieval implementation on retrieval quality and computational efficiency. It includes three general-purpose RAG frameworks and toolkits: LangChain, LlamaIndex, and FlashRAG.
 
 All frameworks use the same evaluation benchmark, document corpus, parsing and chunking strategies, embedding model, and retrieval depth. Document and query embeddings are precomputed and shared across implementations. Equivalent similarity metrics are used to ensure comparable retrieval conditions.
@@ -22,7 +22,7 @@ Each framework uses its own retrieval implementation, while the remaining experi
 
 This setup allows differences in retrieval quality and computational efficiency to be investigated without introducing additional variability from embedding models or document preprocessing.
 
-\subsubsection{Experiment 2 – Native or Reference Configuration}
+\subsubsection{Experiment 2 – Native or Reference Configuration}\label{sec:exp2}
 The second experiment aims to compare the retrieval capabilities of all five selected systems: LangChain, LlamaIndex, FlashRAG, LongRAG, and MiniRAG.
 
 Unlike the controlled experiment, each system is evaluated using a documented native or reference configuration that reflects its characteristic retrieval architecture. Parameters such as document segmentation, embedding models, indexing strategies, similarity metrics, and retrieval methods may therefore differ between systems.
@@ -44,7 +44,7 @@ The results of this experiment reflect the combined effect of retrieval architec
 \end{figure}
 
 
-\subsection{Metrics and Deliverables}
+\subsection{Metrics and Deliverables}\label{sec:metrics_deliverables}
 The evaluation will rely on retrieval-related metrics:
 \begin{itemize}
     \item \textbf{Retrieval Quality:} Recall@k, MRR, Hit@k, and AllGold@k.

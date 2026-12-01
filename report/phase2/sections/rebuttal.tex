@@ -1,3 +1,250 @@
+\section{Rebuttal to the supervisors' reviews and Q\&A questions}
+\label{sec:rebuttal}
+
+\begin{table*}[!tp]
+
+\centering
+\caption{Rebuttal to feedback (1/3): template, research scope, experimental design and literature review}
+\label{tab:rebuttal_design}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabularx}{\textwidth}{
+    c
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{1.5cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{2.2cm}
+}
+
+\toprule
+\textbf{\#} &
+\textbf{Remark (source)} &
+\textbf{Decision} &
+\textbf{Response and concrete change} &
+\textbf{Where} \\
+\midrule
+
+1 & Wrong template; bibliography not in the ACL style
+& Fixed
+& Report rebuilt on the official course template.
+& Whole document, References \\
+\addlinespace[3pt]
+
+2 & Retrieval-only study does not address the research question; end-to-end evaluation required
+& Rejected
+& RQ1 and RQ2 concern the retrieval implementation. The scope was confirmed in meeting with Filip Kucia.
+& Sec.~\ref{sec:rqs} (RQs) \\
+\addlinespace[3pt]
+
+3 & Independent contribution, baselines and controlled comparisons must be defined
+&  Fixed
+& Added a contribution statement, two experiments (controlled; native/reference) and baselines: BM25 (classical), dense Qwen3-Embedding, NumPy exact-search reference.
+& Sec.~\ref{sec:solution_concept_exp_plan},~\ref{sec:exp_plan_seetings} \\
+\addlinespace[3pt]
+
+4 & Narrowing to the retriever is unjustified; ``API/token costs'' unclear
+& Fixed
+& Added a justification paragraph for the retrieval-only scope. Removed ``API/token costs'' from the abstract and metrics: all systems, including MiniRAG, run locally, so the efficiency metrics are indexing time, retrieval latency (mean and P95) and peak memory.
+& Sec.~\ref{sec:solution_concept_exp_plan},~\ref{sec:exp_plan_seetings} \\
+\addlinespace[3pt]
+
+5 & Fixed parsing/chunking conflicts with LongRAG (long units) and MiniRAG (graph index)
+& Fixed
+& Two experiments: controlled (LangChain, LlamaIndex, FlashRAG) and native/reference (all five). Added a description of how each system is instrumented; retrieved units are mapped to source documents for document-level evaluation.
+& Sec.~\ref{sec:exp1},~\ref{sec:exp2}\\
+\addlinespace[3pt]
+
+6 & Memory measurements in the plan but not in the metrics
+& Fixed
+& Peak memory added to the efficiency metrics.
+& Sec.~\ref{sec:metrics_deliverables} \\
+\addlinespace[3pt]
+
+7 & Fewer than 15 works described with method, dataset and result
+& Fixed
+& New table of {[}$\geq$15{]} works with method, dataset, split and result. For LangChain and LlamaIndex, which have no papers, we state explicitly that no published results exist.
+& Sec.~1 {[}Table X{]} \\
+\addlinespace[3pt]
+
+8 & Table 1: no split or setting for any values
+& Fixed
+& Every cell now states split, setting, generator and retriever.
+& Table 1 \\
+\addlinespace[3pt]
+
+9 & LongRAG HotpotQA value 64.3 mislabelled as F1
+& Fixed
+& Corrected to EM, full-wiki setting {[}verified in the LongRAG paper{]}.
+& Table 1 \\
+\addlinespace[3pt]
+
+10 & Empty FlashRAG rows (2Wiki, PopQA, WebQA)
+& Fixed
+& Filled from the FlashRAG paper {[}values verified{]} or the rows removed.
+& Table 1 \\
+\addlinespace[3pt]
+
+11 & Table 1 compares methods, not frameworks; the October 2026 RAG Frameworks Benchmark is missing
+& Rejected
+& The benchmark is a repository without a paper or preprint, built on self-scraped library documentation rather than a standard dataset, so it is not comparable with the peer-reviewed results we cite.
+& Sec.~1 \\
+\addlinespace[3pt]
+
+12 & The review does not establish what is known about framework effects
+& Fixed
+& Added a framework-level subsection with {[}sources{]} stating where no framework-vs-framework retrieval comparison on a standard dataset was found.
+& Sec.~1 {[}new subsection{]} \\
+\addlinespace[3pt]
+
+13 & Systematic review elements required: search strings, databases, inclusion/exclusion, PRISMA counts
+& Rejected
+& Not part of the Phase 1 criteria; the focus on papers about frameworks, datasets and comparison methods was agreed in the meeting.
+& n/a \\
+\addlinespace[3pt]
+
+14 & Capability taxonomy of the frameworks missing
+& Fixed
+& Added a table of retriever types supported by the five systems and a short paragraph on the literature search (databases, strings, criteria).
+& Sec.~1 {[}Table Y{]} \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+\begin{table*}[!tp]
+
+\centering
+\caption{Rebuttal to feedback (2/3): datasets, benchmark construction and evaluation protocol}
+\label{tab:rebuttal_protocol}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabularx}{\textwidth}{
+    c
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{1.5cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{2.2cm}
+}
+
+\toprule
+\textbf{\#} &
+\textbf{Remark (source)} &
+\textbf{Decision} &
+\textbf{Response and concrete change} &
+\textbf{Where} \\
+\midrule
+
+15 & Frozen benchmark and relevance judgments should be labelled TO COLLECT
+& Rejected
+& Relevance labels are not annotated: they are derived automatically from gold annotations that the datasets already provide (supporting-fact titles for HotpotQA, the paper a question refers to for QASPER, BEIR qrels for NQ), so there are no annotators and no agreement check. The benchmark is a seeded sample of existing datasets, and the procedure is now described in full
+& Sec.~\ref{sec:benchmark} (benchmark),~\ref{sec:exp_plan_seetings},~\ref{sec:datasets_splits} (datasets and splits),~\ref{sec:corpus}(coprus)\\
+\addlinespace[3pt]
+
+16 & Source split, seed and stratification missing
+& Fixed
+& Specified the dataset splits: HotpotQA distractor \texttt{train}, QASPER \texttt{train}, and NQ \texttt{test}. All samples use \texttt{seed=42}. HotpotQA questions are sampled uniformly at random without stratification, so the original bridge/comparison ratio is preserved only in expectation.
+& Sec.~\ref{sec:datasets_splits}, Sec.~\ref{sec:corpus} \\
+\addlinespace[3pt]
+
+17 & Retrieval corpus undefined
+& Fixed
+& The corpus is built only from documents of the sampled questions: for HotpotQA the unique paragraphs (deduplicated by title) of the 10 context paragraphs of every question, pooled across questions; for QASPER the sampled papers; for NQ the positively judged passages. Pooling avoids the per-question pool, in which Recall@$k$ would be nearly trivial. Realised numbers of questions, documents and chunks are reported {[}Table~\ref{tab:controlled_retrievers}.{]}.
+& Sec.~\ref{sec:corpus} \\
+\addlinespace[3pt]
+
+18 & QASPER dropped; sample size unjustified
+& Fixed
+& QASPER (long scientific papers) is included alongside HotpotQA (multi-hop) and NQ (open-domain), so the benchmark covers three retrieval settings. Samples contain up to 500 questions per dataset, above the 250--400 suggested; the resulting uncertainty is reported with bootstrap confidence intervals.
+& Sec.~\ref{sec:datasets_splits}\\
+\addlinespace[3pt]
+
+19 & No primary metric; $k$ not fixed; Context Hit Rate undefined; no statistical test
+& Fixed
+& Recall@$3$ selected as the primary retrieval quality metric,
+with a fixed cutoff of $k=3$ in both experiments.
+Context Hit Rate replaced by formally defined Hit@$3$.
+All quality metrics are defined mathematically.
+% Added a paired bootstrap procedure for estimating 95\%
+% confidence intervals of Recall@$3$ differences.
+& Sec.~\ref{sec:evaluation_metrics} \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+
+\begin{table*}[!tp]
+
+\centering
+\caption{Rebuttal to feedback (3/3): project plan, terminology, references and data statement}
+\label{tab:rebuttal_documentation}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+
+\begin{tabularx}{\textwidth}{
+    c
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{1.5cm}
+    >{\raggedright\arraybackslash}X
+    >{\raggedright\arraybackslash}p{2.2cm}
+}
+
+\toprule
+\textbf{\#} &
+\textbf{Remark (source)} &
+\textbf{Decision} &
+\textbf{Response and concrete change} &
+\textbf{Where} \\
+\midrule
+
+20 & Table 2 is not a week-by-week plan
+& Fixed
+& New plan with calendar weeks up to 13.01 and one owner per task.
+& Sec.~\ref{sec:project_timeline} {[}Table~\ref{tab:project_timeline}{]} \\
+\addlinespace[3pt]
+
+21 & Undefined or late-defined abbreviations
+& Fixed
+& Defined abbreviations at first use and clarified dataset names, including AAR, EM, NQ, 2Wiki, PopQA, WebQA, LiHuaWorld, Q-BLEU-1, and PlantUML. Context Hit Rate was replaced by formally defined Hit@$k$.
+& Sec.~\ref{sec:state_of_the_art}, Table~\ref{tab:rag_results}, Sec.~\ref{sec:evaluation_metrics} \\
+\addlinespace[3pt]
+
+22 & Wrong expansions: MRR, NDCG, MS MARCO
+& Fixed
+& Corrected to Mean Reciprocal Rank, Normalised Discounted Cumulative Gain and MS MARCO.
+& Sec.~\ref{sec:state_of_the_art} \\
+\addlinespace[3pt]
+
+23 & MS MARCO cited as arXiv; metadata errors (Gao et al. authors, LlamaIndex DOI, Kwiatkowski pages)
+& Fixed
+& Published versions cited; full author list for Gao et al.; LlamaIndex cited via repository with version or commit; Kwiatkowski pages 453--466.
+& References \\
+\addlinespace[3pt]
+
+24 & ``No personal data'' is asserted without justification
+& Fixed
+& Revised the Data Statement to acknowledge the possible presence of personal data in Wikipedia articles and scientific papers. Clarified that the data is used exclusively for retrieval evaluation, without individual profiling.
+& Sec.~\ref{sec:data_statement} \\
+\addlinespace[3pt]
+
+25 & Redistribution of the frozen subset; external APIs and API keys not addressed
+& Fixed
+& Clarified that the prepared dataset subsets are not redistributed. All currently implemented systems run locally without external inference APIs or API keys. Local execution is also planned for the remaining systems, including MiniRAG, using locally hosted models.
+& Sec.~\ref{sec:data_statement} \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 \onecolumn
 
 \begingroup
