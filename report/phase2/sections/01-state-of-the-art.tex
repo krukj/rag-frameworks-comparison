@@ -1,5 +1,12 @@
 \section{State of the Art}\label{sec:state_of_the_art}
 
+\paragraph{Literature search and selection.}
+\label{sec:literature_search}
+
+Relevant publications were identified using Google Scholar, arXiv and ACL Anthology. Search terms included ``retrieval-augmented generation'', ``RAG frameworks'', ``RAG framework comparison'', ``retrieval evaluation'', and ``RAG benchmarks''.
+
+Publications were selected based on their relevance to the project, publication date and scientific impact, including citation counts. Recent publications were prioritised to reflect the rapid development of RAG systems, while older foundational works were also included where relevant. Citation counts were treated as an additional indicator of scientific impact rather than a strict inclusion criterion.
+
 \subsection{Retrieval Augmented Generation (RAG)}
 The concept of Retrieval Augmented Generation (RAG) was proposed by the authors of \cite{NEURIPS2020_6b493230}. Their approach combined parametric memory with non-parametric memory for the purpose of performing natural language processing (NLP) tasks requiring factual knowledge. The authors pointed out the limitations of pre-trained language models which store the knowledge within the models' parameters. Three main problems included difficulties in updating and expanding this knowledge, limited interpretability of the generated output, and the presence of hallucinations, i.e. the generation of information which is inconsistent with the facts. The proposed RAG was designed to reduce these problems by providing an external knowledge source for the model in a text generation task. 
 
@@ -23,6 +30,71 @@ The authors evaluated several LLMs including Gemini 1.5 Pro, GPT 4o, Claude 3.5 
 Many RAG implementations frameworks have been introduced. FlashRAG (\cite{flashrag}) is a framework providing 16 RAG algorithms that are evaluated within a unified framework; supporting multimodal RAG deployments and containing a visual web interface. The standard algorithm with advanced retrievers and generators, proved to be a strong baseline, showing robust performance on 6 datasets: Natural Questions (NQ), TriviaQA, HotpotQA, 2WikiMultiHopQA (2Wiki), PopQA (a dataset for evaluating factual knowledge across different levels of entity popularity), and WebQuestions (WebQA). Another solution -- LongRAG (\cite{longrag}) -- is comprised of two components: the Long Retriever and the Long Reader. Compared to traditional RAG, which operates on a large number of short retrieval units, LongRAG operates on long retrieval units, with only a few (typically fewer than 10) are fed into the reader. Another work, \cite{minirag}, proposed MiniRAG that reimagines the information retrieval and generation pipeline with a focus on extreme simplicity and computational efficiency.
  MiniRAG consists of two key components: heterogeneous graph indexing which creates a semantic-aware knowledge representation, and lightweight graph-based
 knowledge retrieval, which enables efficient and accurate information retrieval. Another popular RAG framework is LangChain \cite{langchain}. Its retrieval pipeline involves loading documents, splitting them into chunks, generating vector embeddings, and storing them in a vector database. At query time, relevant chunks are retrieved using similarity search and provided as context for answer generation. LangChain supports different embedding models and vector stores, allowing retrieval components to be configured according to system requirements. Similarly, LLamaIndex \cite{Liu_LlamaIndex_2022} is a framework for developing RAG applications, with a particular focus on integrating external data sources. It provides components for loading, indexing, storing, and querying data. Documents are divided into smaller units called nodes, which can be represented as vector embeddings and stored in a vector store. During retrieval, LlamaIndex uses retrievers to identify relevant nodes based on a user query. It also supports more advanced retrieval strategies, including hybrid retrieval, routing between retrievers, and reranking of retrieved results. 
+
+Table~\ref{tab:framework_capabilities} summarises the retrieval-related capabilities of the reviewed RAG systems. LangChain, LlamaIndex and FlashRAG provide configurable retrieval components, whereas LongRAG and MiniRAG introduce more specialised retrieval architectures.
+
+These differences motivate the distinction between our controlled experiment, which compares equivalent retrieval methods across frameworks, and the native retrieval experiment, which evaluates the system-specific retrieval approaches.
+
+\begin{table*}[t]
+\centering
+\caption{Taxonomy of retrieval-related capabilities
+of the reviewed RAG systems. A checkmark indicates
+an identified capability, while ``--'' indicates
+that the capability was not identified in the
+reviewed implementation.}
+\label{tab:framework_capabilities}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\textwidth}{
+l *{5}{>{\centering\arraybackslash}X}}
+\toprule
+\textbf{Capability}
+& \textbf{LangChain}
+& \textbf{LlamaIndex}
+& \textbf{FlashRAG}
+& \textbf{LongRAG}
+& \textbf{MiniRAG} \\
+
+& \cite{langchain}
+& \cite{Liu_LlamaIndex_2022}
+& \cite{flashrag}
+& \cite{longrag}
+& \cite{minirag} \\
+
+\midrule
+
+Sparse retrieval
+& $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- \\
+
+Dense retrieval
+& $\checkmark$ & $\checkmark$ & $\checkmark$
+& $\checkmark$ & $\checkmark$ \\
+
+Hybrid retrieval
+& $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- \\
+
+Graph-based retrieval
+& $\checkmark$ & $\checkmark$ & -- & -- & $\checkmark$ \\
+
+Reranking
+& $\checkmark$ & $\checkmark$ & $\checkmark$ & -- & -- \\
+
+\midrule
+
+Retrieval unit
+& Chunks
+& Nodes
+& Passages
+& Long units
+& Graph entities and associated text \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
 \subsection{Datasets for RAG Evaluation}
 The task of question answering (QA) is an objective way to test the reasoning ability of a RAG system. HotpotQA (\cite{hotpotqa}) is a QA dataset that requires reasoning over multiple documents and is collected by crowdsourcing based on Wikipedia articles. Another QA dataset, TriviaQA \cite{triviaqa}, is a dataset of 650K question-answer-evidence triples, with questions created by trivia enthusiasts. 
 
@@ -32,27 +104,205 @@ The article \cite{es-etal-2024-ragas} introduced Retrieval Augmented Generation 
 In the article by \cite{thakur2021beir} Benchmarking Information Retrieval (BEIR) was proposed a heterogeneous benchmark designed to evaluate the zero-shot information retrieval ability. The benchmark consists of 18 datasets covering nine retrieval tasks and was used to assess ten different retrieval methods. The BEIR framework provides several traditional Information-Retrieval (IR) metrics, including Precision, Recall, Mean Average Precision (MAP), Mean Reciprocal Rank (MRR) and Normalised Discounted Cumulative Gain (nDCG@k, \cite{pmlr-v30-Wang13}) for any top-k hits. However, the authors selected nDCG@10 as the primary evaluation metric as it provides a suitable metric for evaluating retrieval performance with both binary and graded relevance judgements. Specifically on the HotpotQA test set, the BM25 + Cross-Encoder (BM25 + CE) retrieval method achieved an nDCG@10 score of 0.707, outperforming the standard BM25 retrieval method, which scored 0.603.
 
 Table~\ref{tab:rag_results} compares the results reported for selected RAG frameworks, including the standard FlashRAG configuration and the Augmentation-Adapted Retriever (AAR) configuration. The comparison also includes LiHuaWorld, a benchmark introduced in the MiniRAG study.
+% \begin{table*}[t]
+% \centering
+% \small
+% \caption{A comparison of the results of different methods on selected datasets.}
+% \begin{tabular}{l c c c c c}
+% \toprule
+% \multirow{2}{*}{Dataset} & \multirow{2}{*}{Metric} & FlashRAG (standard) & FlashRAG (AAR) & LongRAG & MiniRAG (gpt-4o-mini) \\
+%  & & \cite{flashrag} & \cite{flashrag} & \cite{longrag} & \cite{minirag} \\
+% \midrule
+% NQ         & EM     & 35.1 & 30.1 & 62.7 & - \\
+% TriviaQA   & EM     & 58.8 & 56.8 & -    & - \\
+% HotpotQA   & F1     & 35.3 & 33.4 & 64.3 & - \\
+% 2Wiki      & F1     & - & - & -    & - \\
+% PopQA      & F1     & - & - & -    & - \\
+% WebQA      & EM     & - & - & -    & - \\
+% LiHuaWorld & Acc \% & - & -  & -    & 54.1 \\
+% \bottomrule
+% \end{tabular}
+% \label{tab:rag_results}
+% \end{table*}
+
+% % wersja 2
+% \begin{table*}[t]
+% \centering
+% \footnotesize
+% \setlength{\tabcolsep}{5pt}
+% \renewcommand{\arraystretch}{1.2}
+
+% \caption{Reported end-to-end RAG results and experimental
+% settings from the original publications. The results are
+% not directly comparable due to differences in evaluation
+% protocols, retrieval corpora, and model configurations.}
+% \label{tab:rag_results1}
+
+% \begin{tabularx}{\textwidth}{
+%     l c c
+%     >{\centering\arraybackslash}X
+%     >{\centering\arraybackslash}X
+%     >{\centering\arraybackslash}X
+%     >{\centering\arraybackslash}X
+% }
+% \toprule
+
+% Dataset & Split & Metric
+% & FlashRAG (standard)
+% & FlashRAG (AAR)
+% & LongRAG
+% & MiniRAG \\
+
+% & & 
+% & \cite{flashrag}
+% & \cite{flashrag}
+% & \cite{longrag}
+% & \cite{minirag} \\
+
+% \midrule
+
+% Generator & & 
+% & LLaMA-3-8B-Instruct
+% & LLaMA-3-8B-Instruct
+% & GPT-4o
+% & GPT-4o-mini \\
+
+% Retriever & &
+% & E5-base-v2
+% & AAR-Contriever-KILT
+% & BGE-large-en-v1.5
+% & Graph-based retrieval,
+%   text-embedding-3-small \\
+
+% Setting & &
+% & Open-domain QA
+% & Open-domain QA
+% & Open-domain QA / full-wiki
+% & On-device RAG \\
+
+% \midrule
+
+% NQ         & Test$^{*}$ & EM  & 35.1 & 30.1 & 62.7 & -- \\
+% TriviaQA   & Test$^{*}$ & EM  & 58.8 & 56.8 & --   & -- \\
+% HotpotQA   & Dev$^{*}$  & F1  & 35.3 & 33.4 & --   & -- \\
+% HotpotQA   & Dev        & EM  & --   & --   & 64.3 & -- \\
+% 2Wiki      & Dev$^{*}$  & F1  & 21.0 & 19.8 & --   & -- \\
+% PopQA      & Test       & F1  & 36.7 & 36.1 & --   & -- \\
+% WebQA      & Test$^{*}$ & EM  & 15.7 & 16.1 & --   & -- \\
+% LiHuaWorld & N/S        & Acc & --   & --   & --   & 54.08 \\
+
+% \bottomrule
+% \end{tabularx}
+
+% \vspace{4pt}
+
+% \begin{minipage}{\textwidth}
+% \footnotesize
+
+% $^{*}$ FlashRAG evaluation splits inferred from the
+% available dataset splits reported in the original paper;
+% not explicitly specified for the benchmarking results.
+
+% N/S: not specified.
+
+% FlashRAG uses the DPR December 2018 Wikipedia corpus
+% and retrieves five passages per query.
+% LongRAG retrieves four long units for NQ and eight
+% long units for HotpotQA, using the December 2018
+% and October 2017 Wikipedia snapshots, respectively.
+% MiniRAG uses topology-enhanced graph-based retrieval
+% with $k=5$.
+
+% All scores are reported as percentages.
+
+% \end{minipage}
+% \end{table*}
+
 \begin{table*}[t]
 \centering
-\small
-\caption{A comparison of the results of different methods on selected datasets.}
-\begin{tabular}{l c c c c c}
-\toprule
-\multirow{2}{*}{Dataset} & \multirow{2}{*}{Metric} & FlashRAG (standard) & FlashRAG (AAR) & LongRAG & MiniRAG (gpt-4o-mini) \\
- & & \cite{flashrag} & \cite{flashrag} & \cite{longrag} & \cite{minirag} \\
-\midrule
-NQ         & EM     & 35.1 & 30.1 & 62.7 & - \\
-TriviaQA   & EM     & 58.8 & 56.8 & -    & - \\
-HotpotQA   & F1     & 35.3 & 33.4 & 64.3 & - \\
-2Wiki      & F1     & - & - & -    & - \\
-PopQA      & F1     & - & - & -    & - \\
-WebQA      & EM     & - & - & -    & - \\
-LiHuaWorld & Acc \% & - & -  & -    & 54.1 \\
-\bottomrule
-\end{tabular}
+\caption{Published end-to-end RAG results of the reviewed systems, expressed as percentages. Metrics, splits and experimental settings differ between columns (see Table~\ref{tab:published_conditions}), so the values are not directly comparable. ``--'' indicates that no result is reported for the corresponding dataset and metric.}
 \label{tab:rag_results}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\textwidth}{l l *{5}{>{\centering\arraybackslash}X}}
+\toprule
+\textbf{Dataset} & \textbf{Metric} & \textbf{FlashRAG (standard)} & \textbf{FlashRAG (AAR)} & \textbf{LongRAG} & \textbf{MiniRAG (gpt-4o-mini)} & \textbf{MiniRAG (Phi-3.5-mini)} \\
+ & & \cite{flashrag} & \cite{flashrag} & \cite{longrag} & \cite{minirag} & \cite{minirag} \\
+\midrule
+NQ & EM & 35.1 & 30.1 & 62.7 & -- & -- \\
+TriviaQA & EM & 58.8 & 56.8 & -- & -- & -- \\
+HotpotQA & F1 & 35.3 & 33.4 & -- & -- & -- \\
+HotpotQA & Refined EM & -- & -- & 64.3 & -- & -- \\
+2WikiMultihopQA & F1 & 21.0 & 19.8 & -- & -- & -- \\
+PopQA & F1 & 36.7 & 36.1 & -- & -- & -- \\
+WebQuestions & EM & 15.7 & 16.1 & -- & -- & -- \\
+Qasper & F1 & -- & -- & 26.3 & -- & -- \\
+LiHuaWorld & Accuracy (\%) & -- & -- & -- & 54.08 & 53.29 \\
+MultiHop-RAG & Accuracy (\%) & -- & -- & -- & 68.43 & 49.96 \\
+\bottomrule
+\end{tabularx}
 \end{table*}
 
+\begin{table*}[t]
+\centering
+\caption{Experimental conditions of the results in Table~\ref{tab:rag_results}.}
+\label{tab:published_conditions}
+
+\footnotesize
+\renewcommand{\arraystretch}{1.4}
+\setlength{\tabcolsep}{5pt}
+
+\begin{tabularx}{\textwidth}{p{2cm} X X X}
+\toprule
+ & \textbf{FlashRAG \cite{flashrag}} & \textbf{LongRAG \cite{longrag}} & \textbf{MiniRAG \cite{minirag}} \\
+\midrule
+
+Generator
+& Llama-3-8B-Instruct, greedy decoding
+& GPT-4o as the long reader, zero-shot (NQ, HotpotQA); reader for Qasper not specified
+& gpt-4o-mini or Phi-3.5-mini-instruct \\
+\addlinespace[6pt]
+
+Retriever
+& E5-base-v2, top-5 passages, Faiss flat index; AAR column: AAR-Contriever-KILT
+& bge-large-en-v1.5; score of a unit = maximum over its 512-token chunks; 4 units (NQ), 8 units (HotpotQA); 1 whole document (Qasper)
+& Graph-based retrieval, top-$k$ = 5, chunks of 1200 tokens (overlap 100); embeddings: text-embedding-3-small (gpt-4o-mini) or all-MiniLM-L6-v2 (Phi-3.5-mini) \\
+\addlinespace[6pt]
+
+Corpus and retrieval unit
+& Wikipedia dump of December 2018 (DPR version), open-domain
+& NQ: Wikipedia of December 2018, grouped into about 600K long units; HotpotQA: full-wiki setting, abstract paragraphs of the October 2017 dump, about 500K grouped units; Qasper: one paper = one unit
+& Documents of the dataset itself (synthetic chat logs; news articles) \\
+\addlinespace[6pt]
+
+Evaluated split
+& NQ, TriviaQA, PopQA, WebQuestions: test; HotpotQA, 2Wiki: dev (inferred from the dataset statistics in the paper; not stated explicitly)
+& NQ: test (3,610 questions); HotpotQA: dev (7,405); Qasper: 371 test cases (split not stated)
+& Evaluation split not explicitly specified \\
+\addlinespace[6pt]
+
+Metric definition
+& Standard EM and token-level F1
+& ``Refined'' EM: correct if the prediction has fewer than five tokens and the gold answer is a substring of it, or vice versa; Qasper: token-level F1
+& Accuracy: consistency of the response with the expected answer \\
+
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Framework-level comparison and research gap}
+\label{sec:framework_comparison}
+
+The published results in Tables~\ref{tab:rag_results} and~\ref{tab:published_conditions} represent specific RAG methods and system configurations rather than a direct comparison of frameworks. Differences in retrieval strategies, models and evaluation protocols prevent isolating the effect of the framework itself.
+
+FlashRAG \cite{flashrag} provides a comparison of framework capabilities and evaluates multiple RAG methods within a unified toolkit. However, it does not evaluate the same retrieval method across different frameworks under identical conditions.
+
+Among the reviewed publications, we did not identify a controlled retrieval-only comparison of LangChain, LlamaIndex and FlashRAG on established benchmark datasets that jointly evaluates retrieval quality, indexing time, retrieval latency and memory usage.
+
+Our study addresses this gap by comparing framework implementations under controlled experimental conditions, keeping the retrieval method, embedding model and input data consistent.
 
 \subsection{Previous work}
 \cite{brown2025systematic} conducted a systematic literature review of RAG techniques, evaluation methods, and existing challenges. The study aimed to provide a comprehensive overview of the development of RAG systems, synthesise empirical evidence regarding their effectiveness, and identify research gaps. Following the PRISMA 2020 guidelines, the authors examined publications from January 2020 to May 2025, collected from five scientific databases: ACM Digital Library, IEEE Xplore, Scopus, ScienceDirect, and DBLP. From an initial set of 4721 records, 128 studies met the established inclusion criteria and were selected for further analysis.

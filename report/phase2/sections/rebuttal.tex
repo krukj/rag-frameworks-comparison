@@ -69,46 +69,35 @@
 & Sec.~1 {[}Table X{]} \\
 \addlinespace[3pt]
 
-8 & Table 1: no split or setting for any values
+8 & Table 1 (now it's Table 2): no split or setting for any values
 & Fixed
-& Every cell now states split, setting, generator and retriever.
-& Table 1 \\
+& Added a separate table describing the evaluation splits, settings, generators, retrievers, retrieval corpora and metric definitions. Inferred or unspecified splits are explicitly identified. Clarified that the published results are not directly comparable.
+& Tables~\ref{tab:rag_results} and~\ref{tab:published_conditions} \\
 \addlinespace[3pt]
 
 9 & LongRAG HotpotQA value 64.3 mislabelled as F1
 & Fixed
-& Corrected to EM, full-wiki setting {[}verified in the LongRAG paper{]}.
-& Table 1 \\
+& Corrected the metric to refined EM according to the original LongRAG publication. HotpotQA EM and F1 results are now reported in separate rows.
+& Tables~\ref{tab:rag_results} and~\ref{tab:published_conditions} \\
 \addlinespace[3pt]
 
 10 & Empty FlashRAG rows (2Wiki, PopQA, WebQA)
 & Fixed
-& Filled from the FlashRAG paper {[}values verified{]} or the rows removed.
-& Table 1 \\
+& Added the missing results for both Standard RAG and AAR
+& Table~\ref{tab:rag_results} \\
 \addlinespace[3pt]
 
-11 & Table 1 compares methods, not frameworks; the October 2026 RAG Frameworks Benchmark is missing
-& Rejected
-& The benchmark is a repository without a paper or preprint, built on self-scraped library documentation rather than a standard dataset, so it is not comparable with the peer-reviewed results we cite.
-& Sec.~1 \\
+11 & Table 1 (now it's Table 2) compares methods, not frameworks; the October 2026 RAG Frameworks Benchmark is missing
+& Partially accepted
+& Clarified that the published results represent specific RAG methods and configurations rather than a direct comparison of frameworks. The suggested benchmark was not included because it uses a custom dataset and focuses on end-to-end RAG evaluation rather than retrieval-only evaluation on established benchmark datasets.
+& Sec.~\ref{sec:framework_comparison} Tables~\ref{tab:rag_results} and~\ref{tab:published_conditions} \\
 \addlinespace[3pt]
 
 12 & The review does not establish what is known about framework effects
 & Fixed
-& Added a framework-level subsection with {[}sources{]} stating where no framework-vs-framework retrieval comparison on a standard dataset was found.
-& Sec.~1 {[}new subsection{]} \\
+& Added a subsection distinguishing framework capability comparisons from RAG method evaluations. Identified the lack of a controlled retrieval-only comparison among the reviewed publications and explained how our study addresses this gap.
+& Sec.~\ref{sec:framework_comparison} \\
 \addlinespace[3pt]
-
-13 & Systematic review elements required: search strings, databases, inclusion/exclusion, PRISMA counts
-& Rejected
-& Not part of the Phase 1 criteria; the focus on papers about frameworks, datasets and comparison methods was agreed in the meeting.
-& n/a \\
-\addlinespace[3pt]
-
-14 & Capability taxonomy of the frameworks missing
-& Fixed
-& Added a table of retriever types supported by the five systems and a short paragraph on the literature search (databases, strings, criteria).
-& Sec.~1 {[}Table Y{]} \\
 
 \bottomrule
 \end{tabularx}
@@ -118,7 +107,7 @@
 \begin{table*}[!tp]
 
 \centering
-\caption{Rebuttal to feedback (2/3): datasets, benchmark construction and evaluation protocol}
+\caption{Rebuttal to feedback (2/3): literature review, datasets, benchmark construction and evaluation protocol}
 \label{tab:rebuttal_protocol}
 
 \footnotesize
@@ -140,6 +129,18 @@
 \textbf{Response and concrete change} &
 \textbf{Where} \\
 \midrule
+
+13 & Systematic review elements required: search strings, databases, inclusion/exclusion, PRISMA counts
+& Partially accepted
+& Added a description of the literature search, including sources, search terms and selection criteria (relevance, recency and scientific impact). PRISMA counts were not included as it was not part of the Phase 1 criteria
+& Sec.~\ref{sec:literature_search} \\
+\addlinespace[3pt]
+
+14 & Capability taxonomy of the frameworks missing
+& Fixed
+& Added a taxonomy comparing the retrieval-related capabilities of the five reviewed systems, including sparse, dense, hybrid and graph-based retrieval, reranking and retrieval units. Explained how these differences motivate the controlled and native retrieval experiments.
+& Table~\ref{tab:framework_capabilities} \\
+\addlinespace[3pt]
 
 15 & Frozen benchmark and relevance judgments should be labelled TO COLLECT
 & Rejected
@@ -341,7 +342,7 @@ All quality metrics are defined mathematically.
 12
 & Once parsing, chunking, encoder, and top-$k$ are fixed, what drives gaps in Exp.~1? 
 & Answered
-& See \#6: vector index backend (FAISS \texttt{IndexFlatIP} vs. Python/NumPy in-memory stores); quality is a sanity check, efficiency (latency, memory) is the key differentiator.
+& See point 6: vector index backend (FAISS \texttt{IndexFlatIP} vs. Python/NumPy in-memory stores); quality is a sanity check, efficiency (latency, memory) is the key differentiator.
 & Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
 
 13
@@ -389,19 +390,19 @@ All quality metrics are defined mathematically.
 20
 & In Exp.~1, won't LangChain, LlamaIndex, and FlashRAG give almost identical results? 
 & Answered
-& See \#6 \& \#12: near-identical quality is expected and validates implementation parity, while indexing time, query latency, and memory reveal architectural overhead.
+& See point 6 \& 12: near-identical quality is expected and validates implementation parity, while indexing time, query latency, and memory reveal architectural overhead.
 & Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
 
 21
 & Which two other datasets will you add, and why those? 
 & Fixed
-& Duplicate of \#2: QASPER (long scientific papers) and BEIR/NQ (open-domain QA).
+& Duplicate of the point 2: QASPER (long scientific papers) and BEIR/NQ (open-domain QA).
 & Sec.~4, Sec.~\ref{sec:exp_plan_seetings} \\
 
 22
 & How will you map MiniRAG and LongRAG outputs to HotpotQA supporting facts? 
 & Fixed
-& Duplicate of \#11: all retrieved units are mapped to their source document titles for unified document-level evaluation.
+& Duplicate of the point 11: all retrieved units are mapped to their source document titles for unified document-level evaluation.
 & Sec.~\ref{sec:exp_setup} \\
 
 \end{xltabular}
