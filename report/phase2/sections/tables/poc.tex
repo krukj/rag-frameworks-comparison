@@ -1,0 +1,86 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Proof-of-Concept retrieval quality results ($k=3$). Best scores per mode and dataset are shown in \textbf{bold}.}
+\label{tab:poc_quality}
+\begin{tabular}{lllrrrr}
+\toprule
+\textbf{Mode} & \textbf{Dataset} & \textbf{System} & \textbf{Recall@$k$} & \textbf{AllGold@$k$} & \textbf{Hit@$k$} & \textbf{MRR} \\
+\midrule
+Controlled & HotpotQA & BM25 & 0.653 & 0.366 & 0.940 & 0.885 \\
+Controlled & HotpotQA & NumPy & \textbf{0.680} & \textbf{0.406} & \textbf{0.954} & \textbf{0.907} \\
+Controlled & HotpotQA & LlamaIndex & \textbf{0.680} & \textbf{0.406} & \textbf{0.954} & \textbf{0.907} \\
+Controlled & HotpotQA & LangChain & \textbf{0.680} & \textbf{0.406} & \textbf{0.954} & \textbf{0.907} \\
+Controlled & HotpotQA & FlashRAG & \textbf{0.680} & \textbf{0.406} & \textbf{0.954} & \textbf{0.907} \\
+\addlinespace[4pt]
+Controlled & NQ & BM25 & 0.920 & 0.920 & 0.920 & 0.884 \\
+Controlled & NQ & NumPy & \textbf{0.992} & \textbf{0.992} & \textbf{0.992} & \textbf{0.980} \\
+Controlled & NQ & LlamaIndex & \textbf{0.992} & \textbf{0.992} & \textbf{0.992} & \textbf{0.980} \\
+Controlled & NQ & LangChain & \textbf{0.992} & \textbf{0.992} & \textbf{0.992} & \textbf{0.980} \\
+Controlled & NQ & FlashRAG & \textbf{0.992} & \textbf{0.992} & \textbf{0.992} & \textbf{0.980} \\
+\addlinespace[4pt]
+Controlled & QASPER & BM25 & \textbf{0.488} & \textbf{0.488} & \textbf{0.488} & \textbf{0.426} \\
+Controlled & QASPER & NumPy & 0.454 & 0.454 & 0.454 & 0.388 \\
+Controlled & QASPER & LlamaIndex & 0.454 & 0.454 & 0.454 & 0.388 \\
+Controlled & QASPER & LangChain & 0.454 & 0.454 & 0.454 & 0.388 \\
+Controlled & QASPER & FlashRAG & 0.454 & 0.454 & 0.454 & 0.388 \\
+\midrule
+Native & HotpotQA & LlamaIndex & \textbf{0.707} & \textbf{0.458} & 0.956 & 0.905 \\
+Native & HotpotQA & LangChain & 0.681 & 0.402 & \textbf{0.960} & 0.901 \\
+Native & HotpotQA & FlashRAG & 0.678 & 0.400 & 0.956 & \textbf{0.907} \\
+\addlinespace[4pt]
+Native & NQ & LlamaIndex & \textbf{0.982} & \textbf{0.982} & \textbf{0.982} & 0.965 \\
+Native & NQ & LangChain & 0.944 & 0.944 & 0.944 & 0.921 \\
+Native & NQ & FlashRAG & 0.980 & 0.980 & 0.980 & \textbf{0.969} \\
+\addlinespace[4pt]
+Native & QASPER & LlamaIndex & 0.416 & 0.416 & 0.416 & 0.358 \\
+Native & QASPER & LangChain & \textbf{0.428} & \textbf{0.428} & \textbf{0.428} & \textbf{0.379} \\
+Native & QASPER & FlashRAG & 0.394 & 0.394 & 0.394 & 0.351 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\caption{Measured initialization time, query latency (mean and P95), and peak RSS memory usage. Lowest (best) values per mode and dataset are shown in \textbf{bold}.}
+\label{tab:poc_efficiency}
+\begin{tabular}{lllrrrrrr}
+\toprule
+& & & \textbf{Init} & \multicolumn{2}{c}{\textbf{Query Latency (ms)}} & \multicolumn{3}{c}{\textbf{Memory RSS (MiB)}} \\
+\cmidrule(lr){5-6} \cmidrule(lr){7-9}
+\textbf{Mode} & \textbf{Dataset} & \textbf{System} & \textbf{(s)} & \textbf{Mean} & \textbf{P95} & \textbf{Init Peak} & \textbf{Init $\Delta$} & \textbf{Retr. Peak} \\
+\midrule
+Controlled & HotpotQA & BM25 & 0.11 & 12.85 & 23.73 & 671.4 & 6.1 & 670.7 \\
+Controlled & HotpotQA & NumPy & \textbf{0.00} & 1.25 & 1.62 & \textbf{604.8} & \textbf{0.0} & \textbf{604.5} \\
+Controlled & HotpotQA & LlamaIndex & 0.98 & 197.62 & 204.59 & 1236.1 & 567.7 & 1328.4 \\
+Controlled & HotpotQA & LangChain & 0.24 & 173.46 & 184.58 & 1082.9 & 466.2 & 1269.8 \\
+Controlled & HotpotQA & FlashRAG & 0.92 & \textbf{0.86} & \textbf{1.15} & 731.2 & 66.9 & 731.8 \\
+\addlinespace[4pt]
+Controlled & NQ & BM25 & 0.02 & 0.72 & 0.98 & 604.7 & 5.6 & 604.8 \\
+Controlled & NQ & NumPy & \textbf{0.00} & \textbf{0.12} & 0.23 & \textbf{598.0} & \textbf{0.0} & \textbf{598.7} \\
+Controlled & NQ & LlamaIndex & 0.16 & 26.21 & 27.39 & 715.5 & 115.9 & 728.9 \\
+Controlled & NQ & LangChain & 0.02 & 22.15 & 23.18 & 660.9 & 64.3 & 690.4 \\
+Controlled & NQ & FlashRAG & 0.73 & 0.17 & \textbf{0.19} & 618.9 & 22.4 & 619.6 \\
+\addlinespace[4pt]
+Controlled & QASPER & BM25 & 0.18 & 13.32 & 24.24 & 759.0 & 74.6 & 757.8 \\
+Controlled & QASPER & NumPy & \textbf{0.00} & 1.89 & 2.20 & \textbf{693.2} & \textbf{0.0} & \textbf{693.4} \\
+Controlled & QASPER & LlamaIndex & 1.50 & 325.49 & 336.13 & 1629.3 & 897.7 & 1752.5 \\
+Controlled & QASPER & LangChain & 0.36 & 277.48 & 291.58 & 1186.2 & 455.0 & 1512.6 \\
+Controlled & QASPER & FlashRAG & 1.04 & \textbf{1.51} & \textbf{1.93} & 826.4 & 96.1 & 826.9 \\
+\midrule
+Native & HotpotQA & LlamaIndex & 265.21 & 102.68 & 108.45 & 731.9 & 123.8 & \textbf{557.2} \\
+Native & HotpotQA & LangChain & 182.39 & 103.55 & 112.25 & \textbf{659.7} & \textbf{42.6} & 649.9 \\
+Native & HotpotQA & FlashRAG & \textbf{3.58} & \textbf{32.09} & \textbf{36.31} & 3245.1 & 2634.4 & 1055.1 \\
+\addlinespace[4pt]
+Native & NQ & LlamaIndex & 36.90 & 30.46 & 32.35 & 825.2 & 236.4 & 845.8 \\
+Native & NQ & LangChain & 24.26 & \textbf{29.14} & \textbf{31.01} & \textbf{791.6} & \textbf{205.4} & \textbf{831.8} \\
+Native & NQ & FlashRAG & \textbf{3.00} & 29.76 & 31.03 & 3177.0 & 2586.2 & 1656.8 \\
+\addlinespace[4pt]
+Native & QASPER & LlamaIndex & 301.44 & 40.47 & 43.14 & 883.4 & 265.8 & 487.8 \\
+Native & QASPER & LangChain & 419.40 & 38.83 & 42.32 & \textbf{802.0} & \textbf{191.1} & \textbf{200.1} \\
+Native & QASPER & FlashRAG & \textbf{4.13} & \textbf{28.66} & \textbf{30.53} & 3253.3 & 2645.2 & 1686.6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
