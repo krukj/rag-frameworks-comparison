@@ -26,7 +26,7 @@ The experiments use subsets of up to 500 questions from each of the three datase
     \item \textbf{Status:} READY (requires sampling of 500 questions).
     \item \textbf{Size:} 3.45k test queries and a corpus of 2.68M Wikipedia passages; 500 queries are sampled from \texttt{test}, and only their relevant passages form our corpus.
     \item \textbf{Label definition:} Binary relevance judgements (qrels) linking a query to its relevant passage(s); no answer spans. The gold label for evaluation is the title of the relevant article.
-    \item \textbf{Class balance:} Not applicable (no class labels); almost every query has a single relevant passage. Queries without a positive judgement are dropped.
+    \item \textbf{Class balance:} Not applicable (no class labels); in our sample every question has exactly one gold article title. Queries without a positive judgement are dropped.
     \item \textbf{Licence:} CC BY-SA 3.0.
     \item \textbf{How obtained:} Downloaded with the HuggingFace \texttt{datasets} library (\texttt{BeIR/nq}).
 \end{itemize}

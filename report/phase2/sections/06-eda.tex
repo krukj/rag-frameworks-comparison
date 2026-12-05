@@ -1,6 +1,6 @@
 \section{Exploratory Data Analysis}\label{sec:eda}
 
-To validate data integrity and characterize how corpus properties interact with our retrieval setups (Section~\ref{sec:exp_plan_seetings}), we conducted an exploratory data analysis (EDA) in two steps: first across the full raw splits of HotpotQA, QASPER, and Natural Questions (NQ), and then on the evaluation samples drawn from them ($N \approx 500$ queries per dataset, \texttt{seed=42}), which are the data on which all results in Section~\ref{sec:poc} were obtained. The raw-split statistics were computed in \texttt{notebooks/00\_data\_eda.ipynb}; the sample statistics marked \tbd{} below are produced by the sample-statistics script that is listed in \texttt{changes\_tbd\_code.md} and have not been filled in yet.
+To validate data integrity and characterize how corpus properties interact with our retrieval setups (Section~\ref{sec:exp_plan_seetings}), we conducted an exploratory data analysis (EDA) in two steps: first across the full raw splits of HotpotQA, QASPER, and Natural Questions (NQ), and then on the evaluation samples drawn from them ($N \approx 500$ queries per dataset, \texttt{seed=42}), which are the data on which all results in Section~\ref{sec:poc} were obtained. The raw-split statistics were computed in \texttt{notebooks/00\_data\_eda.ipynb} and in \texttt{eda.py}.
 
 
 \subsection{Cross-Dataset Structural Comparison}
@@ -37,17 +37,17 @@ Table~\ref{tab:eda_sample} describes the samples that were actually used (split 
 \toprule
 \textbf{Statistic (of the sample)} & \textbf{HotpotQA} & \textbf{QASPER} & \textbf{NQ} \\
 \midrule
-Questions & 500 & \tbd{N} & \tbd{N} \\
-Documents in corpus & \tbd{N} & \tbd{N papers} & \tbd{N passages} \\
-Chunks (E1) & \tbd{N} & \tbd{N} & \tbd{N} \\
-Chunk length in characters (mean / P95) & \tbd{} & \tbd{} & \tbd{} \\
-Document length in characters (P50 / P95) & \tbd{} & \tbd{} & \tbd{} \\
-Question length in words (mean / P95) & \tbd{} & \tbd{} & \tbd{} \\
-Gold documents per question (mean) & \tbd{} (2 expected) & 1 & \tbd{} \\
-Label split of the sample & bridge \tbd{\%} / comparison \tbd{\%} & extractive \tbd{\%}, abstractive \tbd{\%}, yes/no \tbd{\%}, unanswerable \tbd{\%} & -- (no class labels) \\
-Duplicate question strings in the sample & \tbd{} & \tbd{} & \tbd{} \\
-Gold documents shared by $\geq$2 questions & \tbd{} & \tbd{} & \tbd{} \\
-Duplicate titles / duplicate chunk texts in corpus & \tbd{} & \tbd{} & \tbd{} \\
+Questions & 500 & 500 & 500 \\
+Documents in corpus & 4942 & 170 & 613 \\
+Chunks (E1) & 12122 & 19260 & 1638 \\
+Chunk length in characters (mean / P95) & 246.41 / 300.0 & 246.89 / 299.0 & 249.54 / 299.0 \\
+Document length in characters (P50 / P95) & 477.0 / 1112.9 & 22165.5 /  46225.4 & 521.0 / 1252.8 \\
+Question length in words (mean / P95) & 17.19 / 32.05 & 8.5 / 15.0 & 9.04 / 13.0 \\
+Gold documents per question (mean) & 2.0 & 1.0 & 1.0 \\
+Label split of the sample & bridge 82.6\% / comparison 17.4\% & extractive 49.2\%, abstractive 23\%, yes/no 14.4\%, unanswerable 13.4\% & -- (no class labels) \\
+Duplicate question strings in the sample & 0 & 6 & 0 \\
+Gold documents shared by $\geq$2 questions & 3 & 130 & 0 \\
+Duplicate titles / duplicate chunk texts in corpus & 0 / 14 & 0 / 11 & 113 / 0 \\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -72,7 +72,7 @@ Inspecting raw ground-truth annotations reveals structural imbalances that direc
 \begin{itemize}
     \item \textbf{HotpotQA} (\texttt{train}): Multi-hop questions split into \textit{bridge} reasoning ($80.70\%$) and \textit{comparison} reasoning ($19.30\%$). Across difficulty tiers, \textit{bridge (medium)} dominates at $50.94\%$ ($46\,074$ queries), followed by \textit{bridge (easy)} ($15.99\%$), \textit{bridge (hard)} ($13.77\%$), \textit{comparison (medium)} ($11.87\%$), \textit{comparison (easy)} ($3.88\%$), and \textit{comparison (hard)} ($3.55\%$). Because every query requires retrieving two distinct supporting Wikipedia titles, AllGold@$3$ serves as a strict test of multi-hop coverage. (Note: the public \texttt{test} split omits ground-truth labels and supporting facts, motivating our use of \texttt{train}.)
     \item \textbf{QASPER} (\texttt{train}): Each query maps to a single research paper (\texttt{supporting\_titles} cardinality $= 1$), meaning Recall@$k$, Hit@$k$, and AllGold@$k$ coincide at the document-title level. Answer types in the \texttt{train} split comprise \textit{extractive} ($50.67\%$, $1\,314$ queries), \textit{abstractive} ($23.52\%$, $610$), \textit{yes/no} ($15.31\%$, $397$), and \textit{unanswerable} ($10.49\%$, $272$). Retaining abstractive and unanswerable queries still tests whether the retriever identifies the correct source paper, though it reduces surface-level lexical overlap with the document text.
-    \item \textbf{Natural Questions} (\texttt{test}): Queries represent open-domain factoid questions paired with human-annotated relevant Wikipedia passages from the BEIR \texttt{qrels} mapping. There are no class labels; the quantities that matter for retrieval are the number of positively judged passages per query (in our sample \tbd{mean}; almost every query has one) and the passage length (median 403 and P95 1\,140 characters in the full corpus, Table~\ref{tab:eda_raw_comparison}), i.e.\ most passages span one or two chunks of E1; together with the single gold passage this explains the high scores of all systems on NQ.
+    \item \textbf{Natural Questions} (\texttt{test}): Queries represent open-domain factoid questions paired with human-annotated relevant Wikipedia passages from the BEIR \texttt{qrels} mapping. There are no class labels; the quantities that matter for retrieval are the number of positively judged passages per query (613 passages for 500 queries in our sample, all belonging to one gold article per query) and the passage length (median 403 and P95 1\,140 characters in the full corpus, Table~\ref{tab:eda_raw_comparison}), i.e.\ most passages span one or two chunks of E1; together with the single gold passage this explains the high scores of all systems on NQ.
 \end{itemize}
 
 \subsection{Duplicates, Cross-Split Leakage, and Preprocessing Checks}

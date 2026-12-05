@@ -1,6 +1,6 @@
 import json
 import logging
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from datasets import load_dataset
@@ -17,6 +17,19 @@ from rag_frameworks_comparison.config import (
 
 logger = logging.getLogger(__name__)
 
+
+def _get_qasper_answer_type(answers: list[dict]) -> str:
+    types = []
+    for ans in answers:
+        if ans.get("unanswerable"):
+            types.append("unanswerable")
+        elif ans.get("extractive_spans"):
+            types.append("extractive")
+        elif ans.get("yes_no") is not None:
+            types.append("yes_no")
+        elif ans.get("free_form_answer"):
+            types.append("abstractive")
+    return Counter(types).most_common(1)[0][0] if types else "unknown"
 
 def _build_nq(dataset: BeirDataset):
     corpus = load_dataset(dataset.path, "corpus")["corpus"]
@@ -115,10 +128,14 @@ def build_corpus(
                     metadata={"source": source, "title": title},
                 )
 
-                for q_id, q in zip(item["qas"]["question_id"], item["qas"]["question"]):
+                for q_id, q, ans_block in zip(
+                    item["qas"]["question_id"],
+                    item["qas"]["question"],
+                    item["qas"]["answers"],
+                ):
                     ground_truth[q_id] = {
                         "question": q,
-                        "type": "qasper",
+                        "type": _get_qasper_answer_type(ans_block["answer"]),
                         "supporting_titles": [title],
                     }
                 if len(ground_truth) >= DataConfig.QUESTIONS_N:

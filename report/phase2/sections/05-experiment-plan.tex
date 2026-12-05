@@ -6,22 +6,24 @@ Experiments are conducted on fixed samples of up to 500 questions drawn from: th
 
 Phase~2 evaluates only pretrained models and BM25, so no model is trained and no train/validation/test partition is needed: all sampled questions are used for evaluation, and every number in this report refers to these samples. The \texttt{train} splits were chosen only because the public HotpotQA \texttt{test} split has no labels. In Phase~3 a fine-tuned encoder will be added (Section~\ref{sec:baselines}); to avoid leakage, it will be trained on questions that are disjoint from the evaluation questions \emph{and} whose gold documents do not occur among the evaluation gold documents, and the HotpotQA evaluation sample will be moved to the \texttt{validation} split (see Q\&A~10 in Section~\ref{sec:rebuttal}).
 
-\begin{table}[t]
+\begin{table*}[t]
 \centering
-\footnotesize
-\renewcommand{\arraystretch}{1.2}
+\small
+\renewcommand{\arraystretch}{1.25}
 \caption{Evaluation protocol: the split each dataset is sampled from, the sample size, and the gold label used for scoring. All samples use \texttt{seed=42}.}
 \label{tab:eval_protocol}
-\begin{tabularx}{\linewidth}{l l X X}
+\begin{tabularx}{\textwidth}{l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Dataset} & \textbf{Split} & \textbf{Questions} & \textbf{Gold label} \\
 \midrule
 HotpotQA & \texttt{train} (\texttt{distractor}) & 500, uniform random & Titles of the supporting-fact documents (usually 2) \\
-QASPER & \texttt{train} & $\geq$500, questions of shuffled papers collected until 500 are reached & Title of the paper (1) \\
-NQ & BEIR \texttt{test} & $\leq$500, uniform random, queries without positive qrel dropped & Titles of the positively judged passages (usually 1) \\
+\addlinespace[4pt]
+QASPER & \texttt{train} & 500, questions of shuffled papers collected until 500 are reached & Title of the paper (1) \\
+\addlinespace[4pt]
+NQ & BEIR \texttt{test} & 500, uniform random, queries without positive qrel dropped & Titles of the positively judged passages (usually 1) \\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{table*}
 
 \subsection{Corpus Construction}\label{sec:corpus}
 For every dataset the retrieval corpus is built only from documents attached to the sampled questions, not from the full source collection (e.g.\ full Wikipedia). All samples use the same seed (\texttt{seed=42}).
@@ -39,17 +41,18 @@ Table~\ref{tab:hyperparameters} lists all hyperparameters and software versions.
 \begin{table}[t]
 \centering
 \footnotesize
+\setlength{\tabcolsep}{4pt}
 \renewcommand{\arraystretch}{1.2}
 \caption{Hyperparameters and software used for all PoC results. Software versions are those pinned in \texttt{uv.lock}.}
 \label{tab:hyperparameters}
-\begin{tabularx}{\linewidth}{l X}
+\begin{tabularx}{\linewidth}{l >{\raggedright\arraybackslash}X}
 \toprule
 \textbf{Item} & \textbf{Value} \\
 \midrule
-Embedding model & \texttt{alphaedge-ai/Qwen3-Embedding-eng-16384} (HuggingFace Hub), \texttt{float32}, L2-normalised, batch size 32; embedding dimension \tbd{dim from \texttt{embedding\_meta.json}}; model revision \tbd{pin commit hash} \\
+Embedding model & \texttt{alphaedge-ai/\allowbreak Qwen3-Embedding-\allowbreak eng-16384} (HuggingFace Hub), \texttt{float32}, L2-normalised, batch size 32; embedding dimension 1024 \\
 Similarity & Inner product on normalised vectors (equals cosine) \\
 BM25 & \texttt{rank\_bm25} 0.2.2 \texttt{BM25Okapi}, defaults $k_1=1.5$, $b=0.75$, $\epsilon=0.25$; tokens: lowercase \texttt{\textbackslash b\textbackslash w+\textbackslash b}, no stop-word removal or stemming; indexed text includes the \texttt{Title:} prefix \\
-Chunking (E1) & \texttt{RecursiveCharacterTextSplitter}, 300 characters, overlap 50; \texttt{Title:} prefix \\
+Chunking (E1) & \texttt{RecursiveCharacter\allowbreak TextSplitter}, 300 characters, overlap 50; \texttt{Title:} prefix \\
 Chunking (E2) & Framework defaults (Table~\ref{tab:native_retrievers}) \\
 Retrieval depth & E1: $n=9$ chunks, deduplicated to $k=3$ titles; E2: top-3 chunks deduplicated to at most $k=3$ titles \\
 Index & NumPy \texttt{ndarray}; LlamaIndex \texttt{VectorStoreIndex}; LangChain \texttt{InMemoryVectorStore}; FlashRAG FAISS \texttt{IndexFlatIP} (exact) \\
@@ -75,7 +78,7 @@ Each limitation is followed by its consequence for the interpretation of the res
     \item \textbf{Dependent questions.} QASPER questions about one paper are not independent. \emph{Consequence:} the effective sample size is smaller than 500 and uncertainty is understated.
     \item \textbf{Title-level evaluation.} A hit means that the correct document was retrieved, not the correct paragraph or sentence. \emph{Consequence:} the results do not show that the retrieved chunk contains the answer evidence.
     \item \textbf{Single run, no confidence intervals.} Quality metrics are computed on one fixed sample and efficiency metrics from one run on one machine. \emph{Consequence:} small differences (a few points of Recall@3, or latency differences within a few milliseconds) must not be interpreted as ranking; confidence intervals and repeated runs are planned for Phase~3.
-    \item \textbf{Unequal retrieval budget in E2.} In E2 each framework returns the top-3 chunks, which are then deduplicated, so a system with small chunks or several chunks from one document can return fewer than three titles, whereas in E1 nine chunks are retrieved. \emph{Consequence:} E2 quality differences mix the effect of chunking and of the effective candidate budget and must not be attributed to the framework alone.
+    \item \textbf{Unequal retrieval budget in E2.} In E2 each framework returns the top-3 chunks, which are then deduplicated, so a system with small chunks or several chunks from one document can return fewer than three titles, whereas in E1 nine chunks are retrieved. \emph{Consequence:} E2 quality differences mix the effect of chunking and of the effective candidate budget and and of the encoding setup, and must not be attributed to the framework alone.
     \item \textbf{Memory and initialisation measurement.} Systems of one dataset and mode are run one after another in a single Python process, so absolute RSS values of later systems can include objects of earlier ones, and the FlashRAG E2 initialisation time can exclude corpus encoding if its index was already cached. \emph{Consequence:} compare the Init $\Delta$ and the latency columns, not absolute peaks or the E2 initialisation time across systems, until the measurements are repeated in separate processes (Phase~3).
     \item \textbf{Single machine.} All timings come from one laptop (8\,GB unified memory). \emph{Consequence:} absolute latencies do not transfer to servers or GPUs; only ratios between systems are likely to.
 \end{enumerate}

@@ -12,19 +12,20 @@
 \usepackage{multirow}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage[style=mla, sorting=none]{biblatex}
-\addbibresource{bibliography.bib}
 \usepackage{xurl}
 \usepackage{hyperref}
 \usepackage{xltabular}
 \usepackage{dsfont}
 \usepackage{amssymb}
+\usepackage{listings}
+\usepackage{lipsum}
+\usepackage{courier}
 
+\lstset{basicstyle=\footnotesize\ttfamily,breaklines=true}
+\lstset{framextopmargin=50pt,frame=bottomline}
 \setlength\titlebox{6cm}
 
-% Marks a value that has to be filled in from a run of the code (see changes_tbd_code.md).
-\newcommand{\tbd}[1]{{\color{red}\textbf{[TBD: #1]}}}
-% Includes a figure if the file exists, otherwise prints a visible placeholder.
+% \newcommand{\tbd}[1]{{\color{red}\textbf{[TBD: #1]}}}
 \newcommand{\figorplaceholder}[2]{\IfFileExists{#1}{\includegraphics[width=#2\linewidth]{#1}}{\fbox{\parbox{0.9\linewidth}{\centering\color{red}\textbf{[TBD: figure \texttt{\detokenize{#1}} not generated yet]}}}}}
 
 \title{Phase 2 --- Revised Review, PoC, EDA\\Project Report for NLP Course, Winter 2026/27}
@@ -67,7 +68,8 @@
 \input{sections/09-llm-use}
 
 \newpage
-\printbibliography
+\bibliographystyle{acl}
+\bibliography{bibliography}
 
 \input{sections/appendix}
 

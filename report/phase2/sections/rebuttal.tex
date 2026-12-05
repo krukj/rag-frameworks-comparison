@@ -36,7 +36,7 @@ Each remark of the supervisors' written review of Phase~1 (Tables~\ref{tab:rebut
 
 2 & Retrieval-only study does not address the research question; end-to-end evaluation required
 & Rejected
-& RQ1 and RQ2 concern the retrieval implementation. The scope was confirmed in meeting with Filip Kucia.
+& RQ1 and RQ2 concern the retrieval implementation. The scope was confirmed in meeting with Filip Kucia (on 28.10.2026).
 & Sec.~\ref{sec:rqs} (RQs) \\
 \addlinespace[3pt]
 
@@ -157,7 +157,7 @@ Each remark of the supervisors' written review of Phase~1 (Tables~\ref{tab:rebut
 
 17 & Retrieval corpus undefined
 & Fixed
-& The corpus is built only from documents of the sampled questions: for HotpotQA the unique paragraphs (deduplicated by title) of the 10 context paragraphs of every question, pooled across questions; for QASPER the sampled papers; for NQ the positively judged passages. Pooling avoids the per-question pool, in which Recall@$k$ would be nearly trivial. Realised numbers of questions, documents and chunks are reported in the EDA (values to be filled in from the sample-statistics run).
+& The corpus is built only from documents of the sampled questions: for HotpotQA the unique paragraphs (deduplicated by title) of the 10 context paragraphs of every question, pooled across questions; for QASPER the sampled papers; for NQ the positively judged passages. Pooling avoids the per-question pool, in which Recall@$k$ would be nearly trivial. Realised numbers of questions, documents and chunks are reported in the EDA.
 & Sec.~\ref{sec:corpus}, Table~\ref{tab:eda_sample} \\
 \addlinespace[3pt]
 
@@ -226,7 +226,7 @@ All quality metrics are defined mathematically. A paired bootstrap test of the d
 
 23 & MS MARCO cited as arXiv; metadata errors (Gao et al. authors, LlamaIndex DOI, Kwiatkowski pages)
 & Fixed
-& Published versions cited where they exist (MS MARCO is now cited from the CoCo@NIPS 2016 proceedings); full author list for Gao et al.; LlamaIndex and LangChain cited via repository with the version used; Kwiatkowski pages 453--466. The remaining preprint-only citations (Gao et al., LongRAG, MiniRAG, SearchQA) have no venue version known to us and are below one third of the list.
+& Published versions cited where they exist (MS MARCO is now cited from the CoCo@NIPS 2016 proceedings); full author list for Gao et al.; LlamaIndex and LangChain cited via repository; Kwiatkowski pages 453--466. The remaining preprint-only citations (Gao et al., LongRAG, MiniRAG, SearchQA) have no venue version known to us and are below one third of the list.
 & References \\
 \addlinespace[3pt]
 
@@ -287,7 +287,7 @@ All quality metrics are defined mathematically. A paired bootstrap test of the d
 3
 & In native-settings, will you analyse individual components or only compare full systems? 
 & Deferred
-& Phase~2 compares full native systems (Exp.~2) and isolates the framework only in Exp.~1. A component-level analysis (chunk size, encoder) is deferred to Phase~3 (Julia, week 28.12--03.01, native framework experiments); the PoC text states that E2 differences mix chunking and framework.
+& Phase~2 compares full native systems (Exp.~2) and isolates the framework only in Exp.~1. A component-level analysis (chunk size, encoder) is deferred to Phase~3 (Julia, week 28.12--03.01, native framework experiments); the PoC text states that E2 differences mix chunking, retrieval budget and encoding setup.
 & Sec.~\ref{sec:exp2}; Limitation~6 (Sec.~\ref{sec:limitations}); Sec.~\ref{sec:sota_poc} \\
 
 4
@@ -305,7 +305,7 @@ All quality metrics are defined mathematically. A paired bootstrap test of the d
 6
 & In Exp.~1 (controlled), what specific differences in retrieval results do you expect? 
 & Fixed
-& Stated the expectation and tested it in the PoC: identical quality (confirmed: all three frameworks equal NumPy to three decimals on all datasets) and differences in latency and memory (confirmed: 130--230$\times$ latency ratio, 5--10$\times$ indexing memory).
+& Stated the expectation and tested it in the PoC: identical quality (confirmed: all three frameworks equal NumPy to three decimals on all datasets) and differences in latency and memory (confirmed: 130--230$\times$ latency ratio, 3--9$\times$ indexing memory).
 & Sec.~\ref{sec:poc}, Tables~\ref{tab:poc_quality},~\ref{tab:poc_efficiency} \\
 
 7
