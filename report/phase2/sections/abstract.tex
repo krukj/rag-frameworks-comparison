@@ -4,15 +4,16 @@ frameworks offer various retrieval and
 generation strategies, isolating and comparing the exact impact of their underlying
 architectures on the retrieval stage remains
 a challenge. To address this gap, this
-project proposes two evaluation experiments. First, a systematic, controlled
+project proposes two evaluation experiments. First (E1), a systematic, controlled
 evaluation of the retriever components across these five distinct frameworks. By
 maintaining strict consistency in text parsing, chunking strategies, embedding models, and retrieval depth (top-k), we aim
-to isolate the architectural factors influencing retrieval performance. Second, an evaluation of each frameworks' retrievers with their native setups.  The experiments will be conducted on a challenging
+to isolate the architectural factors influencing retrieval performance. Second (E2), an evaluation of each frameworks' retriever with their native setups.  The experiments will be conducted on a challenging
 benchmark of questions sampled from the HotpotQA, QASPER, and BEIR/NQ
 datasets. The frameworks will be evaluated using both retrieval quality metrics
 (Recall@k, MRR, Hit@k, AllGold@k) and
 operational efficiency measures (retrieval
 latency, indexing time, memory usage).
+The first results indicate almost identical quality metrics on E1, while proving the difference in latency in memory usage. Results of E2 show ...
 The final deliverables will include a reproducible evaluation repository and a comparative analysis report attributing performance and efficiency differences directly
 to the frameworks’ structural designs.
 \end{abstract}

@@ -1,0 +1,17 @@
+\section{Proof of Concept and First Results}\label{sec:poc}
+
+
+\paragraph{Implementation Status.}
+The end-to-end Proof-of-Concept (PoC) pipeline is fully operational across all three benchmark datasets (HotpotQA, NQ, and QASPER). Currently implemented and evaluated are both baselines (BM25 and NumPy) and three frameworks (LlamaIndex, LangChain, and FlashRAG) in both the controlled (Experiment~1) and native (Experiment~2) configurations, together with automated metric computation, latency computation, and Resident Set Size (RRS) memory monitoring. Integration of the two other architectures (LongRAG and MiniRAG) into Experiment~2, as well as Phase~3 analyses (break-even query-count modeling, bridge vs.\ comparison error breakdown, and corpus-scaling tests), remain scheduled for the final phase.
+
+\paragraph{Retrieval Quality (Table~\ref{tab:poc_quality}).}
+In the controlled setting, LlamaIndex, LangChain, and FlashRAG produce identical scores to the NumPy reference baseline across all three datasets, confirming implementation parity when chunking, embeddings, and similarity search are held constant. Dense retrieval outperforms BM25 on HotpotQA (0.680 vs.\ 0.653 Recall@3; 0.406 vs.\ 0.366 AllGold@3) and NQ (0.992 vs.\ 0.920). On QASPER, however, BM25 outperforms all dense systems (0.488 vs.\ 0.454 Recall@3), indicating that exact lexical matching remains advantageous for domain-specific scientific terminology.
+
+In the native setting, framework-default chunking introduces clear quality differences. On HotpotQA, LlamaIndex's larger default chunks (1024 tokens) achieve the highest Recall@3 (0.707) and AllGold@3 (0.458), outperforming the controlled 300-character setup. On NQ, LlamaIndex (0.982) and FlashRAG (0.980) substantially outperform LangChain (0.944). On QASPER, LangChain leads among native systems (0.428 Recall@3), though all native dense configurations trail both controlled dense retrieval (0.454) and BM25 (0.488).
+
+\paragraph{Runtime and Memory (Table~\ref{tab:poc_efficiency}).}
+All measurements were recorded locally on MacBook Pro (Apple M5, 8\,GB unified memory, macOS) using Python~3.13 and PyTorch with the Apple Metal Performance Shaders (MPS) backend. Despite identical retrieval quality in Experiment~1, efficiency varies dramatically by backend: FlashRAG (FAISS \texttt{IndexFlatIP}) and NumPy achieve sub-2\,ms mean query latency across all datasets, whereas LlamaIndex and LangChain are over $150\times$ slower on HotpotQA (197.62\,ms and 173.46\,ms) and QASPER (325.49\,ms and 277.48\,ms), while also consuming 455--898\,MiB of additional RSS memory during indexing.
+
+In Experiment~2, online query encoding narrows the latency gap (28.7--103.6\,ms mean), with FlashRAG remaining fastest on HotpotQA (32.09\,ms) and QASPER (28.66\,ms). Initialization time is dominated by online corpus embedding in LlamaIndex (up to 301.4\,s) and LangChain (up to 419.4\,s), whereas FlashRAG loads its prebuilt FAISS index in 3.0--4.1\,s at the cost of a higher initialization memory peak ($\sim$3.2\,GiB RSS).
+
+\input{sections/tables/poc.tex}
