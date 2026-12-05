@@ -1,5 +1,6 @@
 \section{Rebuttal to the supervisors' reviews and Q\&A questions}
 \label{sec:rebuttal}
+Each remark of the supervisors' written review of Phase~1 (Tables~\ref{tab:rebuttal_design}--\ref{tab:rebuttal_documentation}, points 1--25; reviewers Anna Wr\'oblewska and Filip Kucia) and each question received in the meeting~\#8 Q\&A session on 25.11 (Table~\ref{tab:rebuttal-qa}, questions 1--22) is listed with its decision (\emph{fixed}, \emph{rejected} or \emph{deferred}), the concrete change and the place in this report where it applies. Remarks are condensed from the review text and the Q\&A notes. Deferred items name the Phase~3 task and the week and owner in Table~\ref{tab:project_timeline}.
 
 \begin{table*}[!tp]
 
@@ -41,8 +42,8 @@
 
 3 & Independent contribution, baselines and controlled comparisons must be defined
 &  Fixed
-& Added a contribution statement, two experiments (controlled; native/reference) and baselines: BM25 (classical), dense Qwen3-Embedding, NumPy exact-search reference.
-& Sec.~\ref{sec:solution_concept_exp_plan},~\ref{sec:exp_plan_seetings} \\
+& Added an explicit contribution statement, two experiments (controlled; native/reference) and baselines from different method classes: BM25 (classical), pretrained dense Qwen3-Embedding with exact NumPy search, and a fine-tuned encoder planned for Phase~3.
+& Sec.~\ref{sec:intro} (contributions),~\ref{sec:solution_concept_exp_plan},~\ref{sec:baselines} \\
 \addlinespace[3pt]
 
 4 & Narrowing to the retriever is unjustified; ``API/token costs'' unclear
@@ -65,8 +66,8 @@
 
 7 & Fewer than 15 works described with method, dataset and result
 & Fixed
-& New table of {[}$\geq$15{]} works with method, dataset, split and result. For LangChain and LlamaIndex, which have no papers, we state explicitly that no published results exist.
-& Sec.~1 {[}Table X{]} \\
+& New table of 18 works with what each does, data and split, and published result; LangChain and LlamaIndex, which have no papers, are listed with the statement that no published results exist. The table is extended with our PoC results (Table~\ref{tab:sota_poc}).
+& Sec.~\ref{sec:sota_overview}, Table~\ref{tab:sota_overview}; Sec.~\ref{sec:sota_poc} \\
 \addlinespace[3pt]
 
 8 & Table 1 (now it's Table 2): no split or setting for any values
@@ -88,7 +89,7 @@
 \addlinespace[3pt]
 
 11 & Table 1 (now it's Table 2) compares methods, not frameworks; the October 2026 RAG Frameworks Benchmark is missing
-& Partially accepted
+& Fixed (part), rejected (part)
 & Clarified that the published results represent specific RAG methods and configurations rather than a direct comparison of frameworks. The suggested benchmark was not included because it uses a custom dataset and focuses on end-to-end RAG evaluation rather than retrieval-only evaluation on established benchmark datasets.
 & Sec.~\ref{sec:framework_comparison} Tables~\ref{tab:rag_results} and~\ref{tab:published_conditions} \\
 \addlinespace[3pt]
@@ -131,7 +132,7 @@
 \midrule
 
 13 & Systematic review elements required: search strings, databases, inclusion/exclusion, PRISMA counts
-& Partially accepted
+& Fixed (part), rejected (part)
 & Added a description of the literature search, including sources, search terms and selection criteria (relevance, recency and scientific impact). PRISMA counts were not included as it was not part of the Phase 1 criteria
 & Sec.~\ref{sec:literature_search} \\
 \addlinespace[3pt]
@@ -145,7 +146,7 @@
 15 & Frozen benchmark and relevance judgments should be labelled TO COLLECT
 & Rejected
 & Relevance labels are not annotated: they are derived automatically from gold annotations that the datasets already provide (supporting-fact titles for HotpotQA, the paper a question refers to for QASPER, BEIR qrels for NQ), so there are no annotators and no agreement check. The benchmark is a seeded sample of existing datasets, and the procedure is now described in full
-& Sec.~\ref{sec:benchmark} (benchmark),~\ref{sec:exp_plan_seetings},~\ref{sec:datasets_splits} (datasets and splits),~\ref{sec:corpus}(coprus)\\
+& Sec.~\ref{sec:benchmark} (benchmark),~\ref{sec:exp_plan_seetings},~\ref{sec:datasets_splits} (datasets and splits),~\ref{sec:corpus} (corpus)\\
 \addlinespace[3pt]
 
 16 & Source split, seed and stratification missing
@@ -156,25 +157,23 @@
 
 17 & Retrieval corpus undefined
 & Fixed
-& The corpus is built only from documents of the sampled questions: for HotpotQA the unique paragraphs (deduplicated by title) of the 10 context paragraphs of every question, pooled across questions; for QASPER the sampled papers; for NQ the positively judged passages. Pooling avoids the per-question pool, in which Recall@$k$ would be nearly trivial. Realised numbers of questions, documents and chunks are reported {[}Table~\ref{tab:controlled_retrievers}.{]}.
-& Sec.~\ref{sec:corpus} \\
+& The corpus is built only from documents of the sampled questions: for HotpotQA the unique paragraphs (deduplicated by title) of the 10 context paragraphs of every question, pooled across questions; for QASPER the sampled papers; for NQ the positively judged passages. Pooling avoids the per-question pool, in which Recall@$k$ would be nearly trivial. Realised numbers of questions, documents and chunks are reported in the EDA (values to be filled in from the sample-statistics run).
+& Sec.~\ref{sec:corpus}, Table~\ref{tab:eda_sample} \\
 \addlinespace[3pt]
 
 18 & QASPER dropped; sample size unjustified
-& Fixed
-& QASPER (long scientific papers) is included alongside HotpotQA (multi-hop) and NQ (open-domain), so the benchmark covers three retrieval settings. Samples contain up to 500 questions per dataset, above the 250--400 suggested; the resulting uncertainty is reported with bootstrap confidence intervals.
-& Sec.~\ref{sec:datasets_splits}\\
+& Fixed (dataset, sample size); deferred (intervals)
+& QASPER (long scientific papers) is included alongside HotpotQA (multi-hop) and NQ (open-domain), so the benchmark covers three retrieval settings. Samples contain up to 500 questions per dataset, above the 250--400 suggested. Bootstrap confidence intervals are \emph{not} yet reported; they are deferred to Phase~3 (Nadia, week 04.01--10.01), and the PoC text states that differences of a few points are inconclusive without them.
+& Sec.~\ref{sec:datasets_splits}, Table~\ref{tab:eval_protocol}; Limitation~5 (Sec.~\ref{sec:limitations}); Sec.~\ref{sec:poc} \\
 \addlinespace[3pt]
 
 19 & No primary metric; $k$ not fixed; Context Hit Rate undefined; no statistical test
-& Fixed
+& Fixed (metrics); deferred (statistical test)
 & Recall@$3$ selected as the primary retrieval quality metric,
 with a fixed cutoff of $k=3$ in both experiments.
 Context Hit Rate replaced by formally defined Hit@$3$.
-All quality metrics are defined mathematically.
-% Added a paired bootstrap procedure for estimating 95\%
-% confidence intervals of Recall@$3$ differences.
-& Sec.~\ref{sec:evaluation_metrics} \\
+All quality metrics are defined mathematically. A paired bootstrap test of the differences in Recall@$3$ is deferred to Phase~3 (Nadia, week 04.01--10.01).
+& Sec.~\ref{sec:evaluation_metrics}; Sec.~\ref{sec:limitations} \\
 
 \bottomrule
 \end{tabularx}
@@ -227,7 +226,7 @@ All quality metrics are defined mathematically.
 
 23 & MS MARCO cited as arXiv; metadata errors (Gao et al. authors, LlamaIndex DOI, Kwiatkowski pages)
 & Fixed
-& Published versions cited; full author list for Gao et al.; LlamaIndex cited via repository with version or commit; Kwiatkowski pages 453--466.
+& Published versions cited where they exist (MS MARCO is now cited from the CoCo@NIPS 2016 proceedings); full author list for Gao et al.; LlamaIndex and LangChain cited via repository with the version used; Kwiatkowski pages 453--466. The remaining preprint-only citations (Gao et al., LongRAG, MiniRAG, SearchQA) have no venue version known to us and are below one third of the list.
 & References \\
 \addlinespace[3pt]
 
@@ -276,134 +275,134 @@ All quality metrics are defined mathematically.
 1
 & Does Recall@k count a hit when only one of two supporting paragraphs is retrieved, or only when both are? 
 & Fixed
-& Standard Recall@$k$ gives partial credit (1 of 2 = 0.5; both = 1.0). Added binary Hit@$k$ ($\ge$1 gold doc) and AllGold@$k$ (all gold docs) to separate partial vs. complete retrieval.
-& Sec.~\ref{sec:exp_plan_seetings} \\
+& Standard Recall@$k$ gives partial credit (1 of 2 = 0.5; both = 1.0). Added binary Hit@$k$ ($\ge$1 gold doc) and AllGold@$k$ (all gold docs) with formal definitions to separate partial from complete retrieval.
+& Sec.~\ref{sec:evaluation_metrics} \\
 
 2
 & Which two datasets do you plan to add next to HotpotQA, and why those? 
 & Fixed
-& Added QASPER (long scientific papers) and BEIR/NQ (open-domain QA) to test diverse document lengths and domains beyond Wikipedia multi-hop.
-& Sec.~\ref{sec:datasets}, Sec.~\ref{sec:exp_plan_seetings} \\
+& Added QASPER (long scientific papers) and NQ from BEIR (open-domain, short passages) to cover document lengths and domains beyond Wikipedia multi-hop QA; both are now in the benchmark with results.
+& Sec.~\ref{sec:datasets}, Sec.~\ref{sec:datasets_splits}, Table~\ref{tab:eval_protocol} \\
 
 3
 & In native-settings, will you analyse individual components or only compare full systems? 
 & Deferred
-& Exp.~2 compares full native systems end-to-end, while Exp.~1 isolates the framework.
-& Sec.~\ref{sec:exp_plan_seetings} \\
+& Phase~2 compares full native systems (Exp.~2) and isolates the framework only in Exp.~1. A component-level analysis (chunk size, encoder) is deferred to Phase~3 (Julia, week 28.12--03.01, native framework experiments); the PoC text states that E2 differences mix chunking and framework.
+& Sec.~\ref{sec:exp2}; Limitation~6 (Sec.~\ref{sec:limitations}); Sec.~\ref{sec:sota_poc} \\
 
 4
 & How did you design sampling to preserve the 80\% bridge / 20\% comparison split? 
-& Fixed
-& Fixed random sample ($n=500$, \texttt{seed=42}) preserves the $\sim$80/20 ratio (with stratified sampling).
-& Sec.~\ref{sec:exp_plan_seetings} \\
+& Fixed (answer corrected)
+& The earlier answer was wrong: the sample is a uniform random sample ($n=500$, \texttt{seed=42}) \emph{without} stratification, so the ratio holds only in expectation. The report now says this and reports the realised ratio of the sample; stratified sampling is not used in Phase~2.
+& Sec.~\ref{sec:corpus}; Table~\ref{tab:eda_sample} \\
 
 5
 & Could differences between frameworks depend on using Qwen3-Embedding? 
-& Answered
-& In Exp.~1, exact inner-product search is invariant to the embedding model (only latency/memory differ). In Exp.~2, results reflect system and embedding model jointly; a second embedding model is deferred as future work.
-& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+& Deferred
+& In Exp.~1 all frameworks receive identical vectors and perform exact search, so differences \emph{between frameworks} do not depend on the encoder, whereas absolute scores do. In Exp.~2 results reflect system and encoder jointly. A second pretrained encoder is deferred to Phase~3 (Nadia, week 07.12--13.12); the dependence is stated as Limitation~1.
+& Sec.~\ref{sec:baselines}; Limitation~1 (Sec.~\ref{sec:limitations}) \\
 
 6
 & In Exp.~1 (controlled), what specific differences in retrieval results do you expect? 
-& Answered
-& Almost identical quality, main differences should be in indexing time, query latency, and memory across backends.
-& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+& Fixed
+& Stated the expectation and tested it in the PoC: identical quality (confirmed: all three frameworks equal NumPy to three decimals on all datasets) and differences in latency and memory (confirmed: 130--230$\times$ latency ratio, 5--10$\times$ indexing memory).
+& Sec.~\ref{sec:poc}, Tables~\ref{tab:poc_quality},~\ref{tab:poc_efficiency} \\
 
 7
 & Subset's paragraphs or full Wikipedia? How to read results against BEIR BM25 (0.603)? 
 & Fixed
-& We index only unique paragraphs from sampled HotpotQA contexts (not full Wikipedia), so scores are not directly comparable to BEIR; we include our own BM25 baseline on the exact same subset.
-& Sec.~\ref{sec:exp_plan_seetings}, Table~\ref{tab:controlled_retrievers} \\
+& We index only unique paragraphs from the sampled HotpotQA contexts (not full Wikipedia), so scores are not comparable to BEIR; our own BM25 baseline runs on the same subset, and Table~\ref{tab:sota_poc} places both side by side together with the difference in corpora.
+& Sec.~\ref{sec:corpus}; Table~\ref{tab:sota_poc}; Limitation~2 \\
 
 8
 & Why did you pick LangChain, LlamaIndex, FlashRAG, MiniRAG, and LongRAG? 
-& Answered
-& Chosen to contrast production frameworks (LangChain, LlamaIndex), a modular research toolkit (FlashRAG), long-unit retrieval (LongRAG), and lightweight graph retrieval (MiniRAG).
-& Sec.~1.2, Sec.~\ref{sec:exp_plan_seetings} \\
+& Fixed
+& Added the selection rationale: production frameworks (LangChain, LlamaIndex), a modular research toolkit (FlashRAG), long-unit retrieval (LongRAG) and lightweight graph retrieval (MiniRAG).
+& Sec.~\ref{sec:frameworks} (``Why these five systems'') \\
 
 9
 & What chunk size and top-$k$ in Exp.~1, and how were they chosen? 
 & Fixed
-& \texttt{chunk\_size=300}, \texttt{chunk\_overlap=50} (fits short Wikipedia paragraphs), retrieving $n=9$ chunks deduplicated to $k=3$ titles (2 gold docs + 1 margin).
-& Sec.~\ref{sec:exp_plan_seetings}, Table~\ref{tab:controlled_retrievers} \\
+& \texttt{chunk\_size=300}, \texttt{chunk\_overlap=50} (fits short Wikipedia paragraphs), retrieving $n=9$ chunks deduplicated to $k=3$ titles (2 gold documents + 1 margin); all values are in the hyperparameter table. The values were set a priori and not tuned.
+& Table~\ref{tab:hyperparameters}; Sec.~\ref{sec:evaluation_metrics} \\
 
 10
 & Why Qwen3-Embedding? Concerned about HotpotQA train-split contamination? 
 & Deferred
-& Chosen for strong MTEB (Massive Text Embedding Benchmark) performance, and 16k context window (needed for QASPER/LongRAG). Exposure affects all dense systems equally; switching to HotpotQA \texttt{validation} in Phase~3 removes leakage.
-& Sec.~\ref{sec:exp_plan_seetings} \\
+& Chosen for strong MTEB (Massive Text Embedding Benchmark, \cite{muennighoff-etal-2023-mteb}) performance and a 16k context window (needed for QASPER and long units). Exposure of the encoder to HotpotQA cannot be excluded and is stated as Limitation~1. Moving the HotpotQA sample to \texttt{validation} is deferred to Phase~3 (Julia, week 14.12--20.12, dataset preparation); Phase~2 results stay on \texttt{train}.
+& Limitation~1 (Sec.~\ref{sec:limitations}); Sec.~\ref{sec:datasets_splits} \\
 
 11
 & How to compare MiniRAG (graph) and LongRAG (long units) fairly against chunk-based retrievers? 
 & Fixed
-& Unified document-title evaluation: all retrieved units (chunks, long units, or graph-linked passages) are mapped back to source document titles before computing metrics.
-& Sec.~\ref{sec:exp_setup} \\
+& Unified document-title evaluation: all retrieved units (chunks, long units, or graph-linked passages) are mapped to source document titles before computing metrics. Integration is scheduled for Phase~3 (Julia, week 07.12--13.12).
+& Sec.~\ref{sec:exp2}; Sec.~\ref{sec:evaluation_metrics} \\
 
 12
 & Once parsing, chunking, encoder, and top-$k$ are fixed, what drives gaps in Exp.~1? 
-& Answered
-& See point 6: vector index backend (FAISS \texttt{IndexFlatIP} vs. Python/NumPy in-memory stores); quality is a sanity check, efficiency (latency, memory) is the key differentiator.
-& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+& Fixed
+& The vector-index backend (FAISS \texttt{IndexFlatIP} and NumPy vs.\ Python in-memory stores): the PoC confirms that quality is identical and that latency and memory are the differentiators.
+& Sec.~\ref{sec:poc}, Table~\ref{tab:poc_efficiency} \\
 
 13
 & In Exp.~2, how to compare LongRAG with chunk-based systems — equal text budget? 
 & Deferred
-& Primary comparison uses document-title metrics ($k=3$); retrieved token/character budget will be logged in Phase~3 to contextualize LongRAG's advantage.
-& Sec.~\ref{sec:exp_setup}, Sec.~\ref{sec:exp_plan_seetings} \\
+& Primary comparison uses document-title metrics ($k=3$); the retrieved token budget will be logged when LongRAG is integrated (Julia, week 07.12--13.12; analysis Tomasz, week 04.01--10.01). The unequal chunk budget of the current native systems is already stated as Limitation~6.
+& Sec.~\ref{sec:exp2}; Limitation~6 (Sec.~\ref{sec:limitations}) \\
 
 14
 & Do you plan to test scaling with progressively larger corpora? 
 & Deferred
-& Out of scope for Phase~2 PoC; possible implementation planned as a Phase~3 efficiency experiment on progressively larger NQ/HotpotQA subsets.
-& Sec.~\ref{sec:exp_plan_seetings} \\
+& Out of scope for the Phase~2 PoC; planned as a Phase~3 efficiency experiment on progressively larger NQ and HotpotQA subsets (Tomasz, week 04.01--10.01).
+& Sec.~\ref{sec:conclusions} (item v); Table~\ref{tab:project_timeline} \\
 
 15
 & Will you analyse efficiency trade-offs depending on the number of queries after indexing? 
 & Deferred
-& Yes -- since indexing time ($T_{\text{init}}$) and per-query latency ($T_{\text{query}}$) are measured separately, Phase~3 will report break-even query counts via $T_{\text{init}} + Q \cdot T_{\text{query}}$.
-& Sec.~\ref{sec:exp_plan_seetings} \\
+& Indexing time ($T_{\text{init}}$) and query latency ($T_{\text{query}}$) are already measured separately (Table~\ref{tab:poc_efficiency}); Phase~3 will report break-even query counts via $T_{\text{init}} + Q \cdot T_{\text{query}}$ (Tomasz, week 04.01--10.01), after the E2 initialisation times are made comparable (Limitation~7).
+& Sec.~\ref{sec:conclusions} (item v); Limitation~7 \\
 
 16
 & Higher MRR vs. lower Recall@k on HotpotQA — how to interpret, which is more important? 
-& Answered
-& Means ranking one supporting doc at rank~1 while missing the second. For multi-hop QA, AllGold@$k$ and Recall@$k$ are more critical because both documents are needed.
-& Sec.~\ref{sec:exp_plan_seetings} \\
+& Fixed
+& Added an explanation: a higher MRR with a lower Recall@$k$ means that one supporting document is ranked first while the second is missed; for multi-hop QA, Recall@$k$ and AllGold@$k$ are the more important metrics.
+& Sec.~\ref{sec:evaluation_metrics} (``Why not nDCG@10 and how to read MRR'') \\
 
 17
 & Will you evaluate bridge and comparison questions separately? 
 & Deferred
-& Yes -- \texttt{ground\_truth.json} already records question \texttt{type} (\texttt{bridge} vs. \texttt{comparison}); per-type breakdown will be reported in Phase~3 error analysis.
-& Sec.~2.1, Sec.~\ref{sec:exp_plan_seetings} \\
+& \texttt{ground\_truth.json} already records the question type; the per-type breakdown is part of the Phase~3 error analysis (Julia, week 04.01--10.01). The realised bridge/comparison ratio of the sample is reported now.
+& Table~\ref{tab:eda_sample}; Sec.~\ref{sec:conclusions} (item iv) \\
 
 18
 & Why Recall@k, MRR, and Hit@k instead of BEIR's nDCG@10? 
-& Answered
-& Our labels are binary with $k=3$ and 1--2 gold docs per query; Recall@$k$, AllGold@$k$, and MRR directly measure multi-hop completeness, whereas nDCG@10 targets graded, deeper rankings.
-& Sec.~1.4, Sec.~\ref{sec:exp_plan_seetings} \\
+& Fixed
+& Added the justification: labels are binary, $k=3$ and there are 1--2 gold documents per question, so Recall@$k$, AllGold@$k$ and MRR measure multi-hop completeness directly, whereas nDCG@10 targets graded and deeper rankings.
+& Sec.~\ref{sec:evaluation_metrics} (``Why not nDCG@10'') \\
 
 19
 & If frameworks return different chunks for identical parameters, will you analyze why? 
-& Fixed
-& Yes -- in Exp.~1 any discrepancy in retrieved chunk IDs is audited (checking similarity metric, vector normalization, and tie-breaking) against the NumPy and BM25 reference baselines.
-& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+& Deferred
+& Metrics are identical for all three frameworks and NumPy on all 1\,500 questions (Table~\ref{tab:poc_quality}), so no discrepancy was observed at the metric level. The per-question audit of retrieved chunk identifiers (similarity, normalisation, tie-breaking) is deferred to Phase~3 (Tomasz, week 21.12--27.12, controlled retriever testing).
+& Sec.~\ref{sec:poc}, Table~\ref{tab:poc_quality} \\
 
 20
 & In Exp.~1, won't LangChain, LlamaIndex, and FlashRAG give almost identical results? 
-& Answered
-& See point 6 \& 12: near-identical quality is expected and validates implementation parity, while indexing time, query latency, and memory reveal architectural overhead.
-& Sec.~\ref{sec:exp_setup}, Table~\ref{tab:controlled_retrievers} \\
+& Fixed
+& Yes, and this was confirmed (see 6 and 12): quality is identical and validates implementation parity, while latency and memory reveal the overhead of the backends. The report therefore presents E1 as an implementation check for quality and as the main efficiency comparison.
+& Sec.~\ref{sec:poc}; Sec.~\ref{sec:sota_poc} \\
 
 21
 & Which two other datasets will you add, and why those? 
 & Fixed
-& Duplicate of the point 2: QASPER (long scientific papers) and BEIR/NQ (open-domain QA).
-& Sec.~4, Sec.~\ref{sec:exp_plan_seetings} \\
+& Duplicate of question 2: QASPER and NQ (BEIR).
+& As question 2: Sec.~\ref{sec:datasets} \\
 
 22
 & How will you map MiniRAG and LongRAG outputs to HotpotQA supporting facts? 
 & Fixed
-& Duplicate of the point 11: all retrieved units are mapped to their source document titles for unified document-level evaluation.
-& Sec.~\ref{sec:exp_setup} \\
+& Duplicate of question 11: all retrieved units are mapped to their source document titles for unified document-level evaluation.
+& As question 11: Sec.~\ref{sec:exp2} \\
 
 \end{xltabular}
 \endgroup

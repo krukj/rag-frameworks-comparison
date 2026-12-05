@@ -1,7 +1,7 @@
 \begin{table*}[t]
 \centering
 \small
-\caption{Proof-of-Concept retrieval quality results ($k=3$). Best scores per mode and dataset are shown in \textbf{bold}.}
+\caption{Proof-of-concept retrieval quality ($k=3$, document-title level, single run). Data: evaluation samples of HotpotQA (\texttt{distractor}, \texttt{train} sample, $N=500$), NQ (BEIR \texttt{test} sample, $N=\,$\tbd{N}) and QASPER (\texttt{train} sample, $N=\,$\tbd{N}), \texttt{seed=42}; no model was trained. Controlled: shared 300-character chunks and shared embeddings, nine chunks per question; native: framework defaults, three chunks per question. Best score per mode and dataset in \textbf{bold} (ties all in bold); no confidence intervals, so differences of a few points are not conclusive.}
 \label{tab:poc_quality}
 \begin{tabular}{lllrrrr}
 \toprule
@@ -44,7 +44,7 @@ Native & QASPER & FlashRAG & 0.394 & 0.394 & 0.394 & 0.351 \\
 \centering
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
-\caption{Measured initialization time, query latency (mean and P95), and peak RSS memory usage. Lowest (best) values per mode and dataset are shown in \textbf{bold}.}
+\caption{Measured initialisation time, query latency (mean and 95th percentile, over all questions of the sample after one warm-up query) and process RSS memory (MiB: peak during initialisation, increase during initialisation, peak during retrieval). Same samples and single run as in Table~\ref{tab:poc_quality}; Apple M5, 8\,GB. Controlled latency excludes query encoding (precomputed embeddings) and controlled initialisation excludes corpus encoding; native latency includes online query encoding, and native initialisation includes corpus encoding except for FlashRAG, whose index was prebuilt. Lowest values per mode and dataset in \textbf{bold}.}
 \label{tab:poc_efficiency}
 \begin{tabular}{lllrrrrrr}
 \toprule

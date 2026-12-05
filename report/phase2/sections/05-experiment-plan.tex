@@ -2,29 +2,83 @@
 Building on the two-experiment design from Section~\ref{sec:exp_setup}, we specify the exact baselines, data splits, hyperparameters, and evaluation metrics below.
 
 \subsection{Datasets and Splits}\label{sec:datasets_splits}
-Experiments are conducted on fixed samples of up to 500 questions drawn from: the \texttt{train} split of HotpotQA (\texttt{distractor} setting, \texttt{seed=42});  the \texttt{train} split of QASPER; and from the \texttt{test} split of NQ.
-HotpotQA was selected for its multi-hop questions, QASPER -- because of its long scientific papers, and NQ because it is an open-domain QA.
-Since the study focuses strictly on unsupervised retrieval without model training, no train/validation/test partitioning is required; all sampled queries are evaluated against the corresponding document corpus.
+Experiments are conducted on fixed samples of up to 500 questions drawn from: the \texttt{train} split of HotpotQA (\texttt{distractor} setting, \texttt{seed=42}); the \texttt{train} split of QASPER; and the \texttt{test} split of NQ (BEIR). HotpotQA was selected for its multi-hop questions, QASPER because of its long scientific papers, and NQ because it is open-domain QA. The evaluation protocol is summarised in Table~\ref{tab:eval_protocol}.
+
+Phase~2 evaluates only pretrained models and BM25, so no model is trained and no train/validation/test partition is needed: all sampled questions are used for evaluation, and every number in this report refers to these samples. The \texttt{train} splits were chosen only because the public HotpotQA \texttt{test} split has no labels. In Phase~3 a fine-tuned encoder will be added (Section~\ref{sec:baselines}); to avoid leakage, it will be trained on questions that are disjoint from the evaluation questions \emph{and} whose gold documents do not occur among the evaluation gold documents, and the HotpotQA evaluation sample will be moved to the \texttt{validation} split (see Q\&A~10 in Section~\ref{sec:rebuttal}).
+
+\begin{table}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\caption{Evaluation protocol: the split each dataset is sampled from, the sample size, and the gold label used for scoring. All samples use \texttt{seed=42}.}
+\label{tab:eval_protocol}
+\begin{tabularx}{\linewidth}{l l X X}
+\toprule
+\textbf{Dataset} & \textbf{Split} & \textbf{Questions} & \textbf{Gold label} \\
+\midrule
+HotpotQA & \texttt{train} (\texttt{distractor}) & 500, uniform random & Titles of the supporting-fact documents (usually 2) \\
+QASPER & \texttt{train} & $\geq$500, questions of shuffled papers collected until 500 are reached & Title of the paper (1) \\
+NQ & BEIR \texttt{test} & $\leq$500, uniform random, queries without positive qrel dropped & Titles of the positively judged passages (usually 1) \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Corpus Construction}\label{sec:corpus}
 For every dataset the retrieval corpus is built only from documents attached to the sampled questions, not from the full source collection (e.g.\ full Wikipedia). All samples use the same seed (\texttt{seed=42}).
 \textit{HotpotQA:} 500 questions are sampled uniformly at random, without stratification by question type, so the 80/20 bridge/comparison ratio is preserved only in expectation (the realised ratio is reported in the EDA). The corpus consists of the unique paragraphs (deduplicated by title) from the 10 context paragraphs of every sampled question (2 gold and 8 distractors), pooled across all questions. The gold labels are the titles of the supporting facts.
 \textit{QASPER:} papers are shuffled and their questions are collected until 500 questions are reached (all questions of the last paper are kept, so the count may slightly exceed 500). Each paper (abstract and full text) is one document, and the gold label is the paper the question refers to (a single title).
 \textit{NQ:} 500 queries are sampled uniformly at random; queries without a positive relevance judgement in the BEIR qrels are dropped, so the realised number can be below 500. The corpus contains only the passages with positive judgements for the sampled queries (instead of the $\approx$2.7M-passage BEIR corpus), and the gold labels are their article titles. The gold passages of the other sampled queries act as distractors.
-In Experiment~1 the documents are split into chunks with \texttt{RecursiveCharacterTextSplitter} (300 characters, overlap 50) and each chunk is prefixed with \texttt{Title: <document title>}; in Experiment~2 each system receives the raw documents (\texttt{docs.json}) and applies its own segmentation. The realised numbers of questions, documents and chunks are reported in the exploratory data analysis.
+In Experiment~1 the documents are split into chunks with \texttt{RecursiveCharacterTextSplitter} (300 characters, overlap 50) and each chunk is prefixed with \texttt{Title: <document title>}; in Experiment~2 each system receives the raw documents (\texttt{docs.json}) and applies its own segmentation. The realised numbers of questions, documents and chunks are reported in Table~\ref{tab:eda_sample} of the exploratory data analysis.
 
 
-\subsection{Baselines and Hyperparameters}
-To anchor the comparison across two distinct method classes, we include a classical lexical baseline (BM25) alongside an exact dense encoder baseline (NumPy inner product over \texttt{Qwen3-Embedding-eng-16384}). Table~\ref{tab:controlled_retrievers} summarizes the configuration and hyperparameters for the controlled experiment (Experiment~1), while Table~\ref{tab:native_retrievers} details the setup for the native framework experiment (Experiment~2).
-LongRAG and MiniRAG are not part of the proof of concept; they will be added to Experiment~2 in Phase~3.
+\subsection{Baselines and Hyperparameters}\label{sec:baselines}
+Baselines come from different method classes. (1) \textbf{Classical lexical:} BM25 (Okapi variant). (2) \textbf{Pretrained dense encoder:} exact inner-product search over embeddings of a pretrained, not fine-tuned bi-encoder (NumPy reference). (3) \textbf{Fine-tuned encoder (planned, Phase~3):} the same encoder fine-tuned on question--passage pairs from a disjoint training set (see Section~\ref{sec:datasets_splits}); it is scheduled in Table~\ref{tab:project_timeline} (weeks 14.12--27.12). Class (3) is not part of the PoC; the frameworks (LangChain, LlamaIndex, FlashRAG) are compared against classes (1) and (2). A prompted-LLM class is out of scope because the study evaluates the retrieval stage only (Section~\ref{sec:rqs}).
 
+Table~\ref{tab:hyperparameters} lists all hyperparameters and software versions. Table~\ref{tab:controlled_retrievers} summarises the controlled experiment (Experiment~1) and Table~\ref{tab:native_retrievers} the native experiment (Experiment~2). LongRAG and MiniRAG are not part of the proof of concept; they will be added to Experiment~2 in Phase~3.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\caption{Hyperparameters and software used for all PoC results. Software versions are those pinned in \texttt{uv.lock}.}
+\label{tab:hyperparameters}
+\begin{tabularx}{\linewidth}{l X}
+\toprule
+\textbf{Item} & \textbf{Value} \\
+\midrule
+Embedding model & \texttt{alphaedge-ai/Qwen3-Embedding-eng-16384} (HuggingFace Hub), \texttt{float32}, L2-normalised, batch size 32; embedding dimension \tbd{dim from \texttt{embedding\_meta.json}}; model revision \tbd{pin commit hash} \\
+Similarity & Inner product on normalised vectors (equals cosine) \\
+BM25 & \texttt{rank\_bm25} 0.2.2 \texttt{BM25Okapi}, defaults $k_1=1.5$, $b=0.75$, $\epsilon=0.25$; tokens: lowercase \texttt{\textbackslash b\textbackslash w+\textbackslash b}, no stop-word removal or stemming; indexed text includes the \texttt{Title:} prefix \\
+Chunking (E1) & \texttt{RecursiveCharacterTextSplitter}, 300 characters, overlap 50; \texttt{Title:} prefix \\
+Chunking (E2) & Framework defaults (Table~\ref{tab:native_retrievers}) \\
+Retrieval depth & E1: $n=9$ chunks, deduplicated to $k=3$ titles; E2: top-3 chunks deduplicated to at most $k=3$ titles \\
+Index & NumPy \texttt{ndarray}; LlamaIndex \texttt{VectorStoreIndex}; LangChain \texttt{InMemoryVectorStore}; FlashRAG FAISS \texttt{IndexFlatIP} (exact) \\
+Randomness & \texttt{seed=42} for all sampling; no stochastic retrieval or training \\
+Software & Python 3.13, \texttt{torch} 2.15.0, \texttt{transformers} 5.22.1, \texttt{sentence-transformers} 6.2.0, \texttt{llama-index-core} 0.14.26, \texttt{langchain} 1.4.9, \texttt{langchain-core} 1.7.6, \texttt{flashrag-dev} 0.3.0.dev20260919, \texttt{faiss-cpu} 1.16.0, \texttt{numpy} 2.5.4, \texttt{datasets} 5.2.0, \texttt{psutil} 7.2.2 \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection{Evaluation Metrics}\label{sec:evaluation_metrics}
 In both experiments, retrieval quality is evaluated at the document-title level with a fixed cutoff of $k=3$. Recall@$3$ is selected as the primary retrieval quality metric, as it measures the proportion of relevant documents retrieved and allows for partial credit in multi-hop retrieval. AllGold@$3$, Hit@$3$, and Mean Reciprocal Rank (MRR) are reported as complementary metrics. Operational efficiency is measured via initialization/indexing time, query retrieval latency (mean and P95, recorded after a warm-up query), and peak memory usage during both indexing and retrieval.
 Formally, for a query $q$ with gold titles $G_q$ and a ranked list $R_q$ of the top $k$ unique titles (the top $n=9$ retrieved chunks mapped to their titles and deduplicated in rank order): $\mathrm{Recall@}k=|G_q\cap R_q|/|G_q|$, $ \mathrm{Hit@}k=\mathds{1}[|G_q\cap R_q|\geq 1]$, $\mathrm{AllGold@}k=\mathds{1}[G_q\subseteq R_q]$, and $\mathrm{RR}=1/r$, where $r$ is the rank of the first gold title in $R_q$ (0 if none); all metrics are averaged over queries. Recall@$k$ gives partial credit for retrieving one of two HotpotQA supporting documents, Hit@$k$ and AllGold@$k$ separate partial from complete multi-hop retrieval. For QASPER ($|G_q|=1$) and typically for NQ, the three metrics coincide.
 
-\subsection{Limitations}
-(i) All dense systems share one embedding model (Qwen3-Embedding), so absolute scores may depend on it, and a possible overlap with its training data (e.g.\ HotpotQA) cannot be excluded; relative differences between systems are not affected by the choice of encoder. (ii) The corpora are small and built from the sampled questions only (for NQ, from gold passages only), so the task is easier than retrieval over the full collection and the scores are not comparable to published BEIR results. (iii) QASPER questions of one paper are not independent. (iv) Evaluation is at the title level, so retrieval of the correct paragraph or sentence within a document is not verified.
+\paragraph{Why not nDCG@10 and how to read MRR.} The labels are binary, there are one or two gold documents per question and only $k=3$ titles are returned, so Recall@$k$, AllGold@$k$ and MRR measure the property of interest (are all required documents in the short list?) directly, whereas nDCG@10, the main BEIR metric, targets graded relevance and deeper rankings. MRR rewards a gold document at rank~1 even if the second HotpotQA document is missed, so a system can have a higher MRR and a lower Recall@$k$; for multi-hop questions Recall@$k$ and AllGold@$k$ are therefore the more important metrics.
+
+\paragraph{Efficiency measurement protocol.} All efficiency numbers are measured, not estimated, in a single run per system and dataset on one machine (hardware in Section~\ref{sec:poc}). \emph{Initialisation time} is the wall-clock time (\texttt{time.perf\_counter}) of constructing the retriever. In E1 the embeddings are precomputed and loaded before the timer starts, so E1 initialisation measures only index construction; in E2 initialisation includes the encoding of the corpus unless the system re-uses a cached index (see Section~\ref{sec:limitations}). \emph{Query latency} is the wall-clock time of one retrieval call, measured for every question after one warm-up query; we report the mean and the 95th percentile (P95, \texttt{numpy.percentile}) over all questions. In E1 the query embedding is precomputed and is not part of the latency; in E2 the online encoding of the query is included. \emph{Memory} is the resident set size (RSS) of the Python process read with \texttt{psutil} every 10\,ms by a background thread: ``Init Peak'' is the maximum RSS during retriever construction, ``Init $\Delta$'' this maximum minus the RSS before construction, and ``Retr.\ Peak'' the maximum RSS during the retrieval loop.
+
+\subsection{Limitations}\label{sec:limitations}
+Each limitation is followed by its consequence for the interpretation of the results.
+\begin{enumerate}
+    \item \textbf{One embedding model.} All dense systems share Qwen3-Embedding, and a possible overlap between its training data and the evaluation data (e.g.\ HotpotQA) cannot be excluded. \emph{Consequence:} absolute scores may be inflated or encoder-specific, and conclusions about BM25 vs.\ dense retrieval hold for this encoder only; the relative comparison between frameworks in E1 is not affected because all share the same vectors.
+    \item \textbf{Small, pooled corpora.} The corpora are built from the sampled questions only (for NQ, from gold passages only), so retrieval is easier than over the full collection. \emph{Consequence:} scores are not comparable to published BEIR or DPR results (Table~\ref{tab:sota_poc}); only the direction of differences is informative.
+    \item \textbf{Dependent questions.} QASPER questions about one paper are not independent. \emph{Consequence:} the effective sample size is smaller than 500 and uncertainty is understated.
+    \item \textbf{Title-level evaluation.} A hit means that the correct document was retrieved, not the correct paragraph or sentence. \emph{Consequence:} the results do not show that the retrieved chunk contains the answer evidence.
+    \item \textbf{Single run, no confidence intervals.} Quality metrics are computed on one fixed sample and efficiency metrics from one run on one machine. \emph{Consequence:} small differences (a few points of Recall@3, or latency differences within a few milliseconds) must not be interpreted as ranking; confidence intervals and repeated runs are planned for Phase~3.
+    \item \textbf{Unequal retrieval budget in E2.} In E2 each framework returns the top-3 chunks, which are then deduplicated, so a system with small chunks or several chunks from one document can return fewer than three titles, whereas in E1 nine chunks are retrieved. \emph{Consequence:} E2 quality differences mix the effect of chunking and of the effective candidate budget and must not be attributed to the framework alone.
+    \item \textbf{Memory and initialisation measurement.} Systems of one dataset and mode are run one after another in a single Python process, so absolute RSS values of later systems can include objects of earlier ones, and the FlashRAG E2 initialisation time can exclude corpus encoding if its index was already cached. \emph{Consequence:} compare the Init $\Delta$ and the latency columns, not absolute peaks or the E2 initialisation time across systems, until the measurements are repeated in separate processes (Phase~3).
+    \item \textbf{Single machine.} All timings come from one laptop (8\,GB unified memory). \emph{Consequence:} absolute latencies do not transfer to servers or GPUs; only ratios between systems are likely to.
+\end{enumerate}
 
 \begin{table*}[t]
 \centering
@@ -48,7 +102,7 @@ FlashRAG & Dense Encoder & FAISS \texttt{IndexFlatIP} & Prebuilt flat inner-prod
 \begin{table*}[t]
 \centering
 \footnotesize
-\caption{Summary of evaluated retrieval systems in the native configuration experiment (Experiment~2). All systems ingest raw source documents (\texttt{docs.json}), use \texttt{Qwen3-Embedding-eng-16384} for online query and document encoding, and return up to $k=3$ deduplicated document titles.}
+\caption{Summary of evaluated retrieval systems in the native configuration experiment (Experiment~2). All systems ingest raw source documents (\texttt{docs.json}), use \texttt{Qwen3-Embedding-eng-16384} for online query and document encoding, and return at most $k=3$ deduplicated document titles from the top-3 retrieved chunks.}
 \label{tab:native_retrievers}
 \renewcommand{\arraystretch}{1.25}
 \setlength{\tabcolsep}{4pt}

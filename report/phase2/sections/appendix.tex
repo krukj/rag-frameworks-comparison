@@ -4,7 +4,7 @@
 
 Table~\ref{tab:project_timeline} presents the week-by-week
 project timeline, including completed and planned activities
-until 13 January 2027, withand one owner per task.
+until 13 January 2027, with one owner per task. Rows up to 06.12 are completed (Phase~2); the remaining rows are planned and include the tasks deferred in the rebuttal (Section~\ref{sec:rebuttal}).
 
 \begin{table*}[!t]
 \centering
@@ -69,9 +69,9 @@ and question sampling
 23.11--29.11
 & Embedding generation, evaluation pipeline
 and native retrievers
-& Controlled LlamaIndex retriever,
+& Controlled LangChain retriever,
 memory and latency monitoring
-& Controlled LangChain retriever and EDA \\
+& Controlled LlamaIndex retriever and EDA \\
 \addlinespace[3pt]
 
 30.11--06.12
@@ -84,35 +84,44 @@ and testing \\
 \addlinespace[3pt]
 
 07.12--13.12
-& LongRAG and MiniRAG integration
+& LongRAG and MiniRAG integration, logging of
+retrieved token budget
 & Selection and integration of at least two
 encoder-based embedding models
+(second pretrained encoder, Q\&A~5)
 & Extension of controlled retrieval pipelines \\
 \addlinespace[3pt]
 
 14.12--20.12
 & Preparation of training and evaluation datasets
-& Embedding model fine-tuning
+(HotpotQA \texttt{validation} sample, Q\&A~10)
+& Embedding model fine-tuning (third baseline class)
 & Experimental pipeline testing \\
 \addlinespace[3pt]
 
 21.12--27.12
 & Native retriever testing
 & Evaluation of fine-tuned and pretrained models
-& Controlled retriever testing \\
+& Controlled retriever testing, per-query chunk-ID
+audit (Q\&A~19) \\
 \addlinespace[3pt]
 
 28.12--03.01
-& Native framework experiments
+& Native framework experiments, component-level
+analysis (Q\&A~3), repeated timing runs in
+separate processes
 & Embedding model comparison
 & Controlled framework experiments \\
 \addlinespace[3pt]
 
 04.01--10.01
-& Retrieval quality and error analysis
+& Retrieval quality and error analysis (at least 20
+errors, bridge vs.\ comparison, Q\&A~17)
 & Statistical analysis and interpretation
-& Computational efficiency analysis
-and visualization \\
+(bootstrap confidence intervals, $\geq$3 runs)
+& Computational efficiency analysis,
+corpus-scaling and break-even query counts
+(Q\&A~14, 15), visualization \\
 \addlinespace[3pt]
 
 11.01--13.01
@@ -126,7 +135,7 @@ and visualization \\
 
 \section{Contributions}
 \label{sec:contributions}
-Tables~\ref{tab:phase1_contributions} and~\ref{tab:phase2_contributions} present contributions and time spent on Phase 1 and 2 respectively.
+Tables~\ref{tab:phase1_contributions} and~\ref{tab:phase2_contributions} present the contributions and the time spent (in hours) by each team member in Phase 1 and Phase 2 respectively. The attribution of code contributions follows the commit history of the repository.
 \begin{table*}[!t]
 \centering
 \caption{Contributions -- Phase 1.}
@@ -187,12 +196,15 @@ corpus construction, question sampling, embedding generation,
 evaluation pipeline and metrics
 (\texttt{evaluate.py}, \texttt{run\_evaluation.py}),
 implementation of LlamaIndex, LangChain, and FlashRAG
-retrievers (native), Experiment Settings, Rebuttal of Q\&A
+retrievers (native), FlashRAG retriever (controlled),
+report sections on datasets, solution concept,
+data statement, experiment settings and PoC results,
+Rebuttal of Q\&A
 & 20 \\
 \addlinespace[6pt]
 
 Nadia
-& BM25 and NumPy baselines, implementation of LlamaIndex
+& BM25 and NumPy baselines, implementation of LangChain
 retriever (controlled), implementation of memory monitoring,
 latency measurements, Experimental Plan,
 Rebuttal of the feedback
@@ -200,7 +212,7 @@ Rebuttal of the feedback
 \addlinespace[6pt]
 
 Tomasz
-& Exploratory data analysis, implementation of LangChain
+& Exploratory data analysis, implementation of LlamaIndex
 retriever (controlled), Project structure,
 Presentation slides and test
 & 15 \\
@@ -208,6 +220,3 @@ Presentation slides and test
 \bottomrule
 \end{tabularx}
 \end{table*}
-
-\section{AI usage}
-Generative AI (Gemini 3.1 Pro) was used for creating LaTeX tables, grammar enhancement of the report and creating a PlantUML (.puml) file of the described experimental pipeline.

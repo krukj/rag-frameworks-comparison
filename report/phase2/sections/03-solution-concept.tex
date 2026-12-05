@@ -39,7 +39,7 @@ The results of this experiment reflect the combined effect of retrieval architec
 \begin{figure}
     \centering
     \includegraphics[width=0.95\linewidth]{sections/figures/diagram-exp.png}
-    \caption{Experimental pipeline architecture.}
+    \caption{Experimental pipeline. Sampled questions and their source documents form the benchmark (left). In Experiment~1 the documents are chunked once, embedded once with a shared encoder, and the identical vectors are given to every retriever. In Experiment~2 each framework receives the raw documents and applies its own chunking, encoding and index. In both experiments retrieved chunks are mapped to document titles and scored against the gold titles, while latency and memory are measured around the retrieval calls.}
     \label{fig:arch}
 \end{figure}
 
@@ -50,6 +50,8 @@ The evaluation will rely on retrieval-related metrics:
     \item \textbf{Retrieval Quality:} Recall@k, MRR, Hit@k, and AllGold@k.
     \item \textbf{Efficiency:} Retrieval latency, indexing time, and memory usage.
 \end{itemize}
+
+Metrics were fixed before any result existed (Phase~1); the choice of Recall@$3$ as the primary metric and the reasons for not using nDCG@10 are given in Section~\ref{sec:evaluation_metrics}. Baselines from different method classes (lexical, pretrained dense encoder and, in Phase~3, a fine-tuned encoder) are described in Section~\ref{sec:baselines}.
 
 The core success deliverables for this project are:
 \begin{enumerate}

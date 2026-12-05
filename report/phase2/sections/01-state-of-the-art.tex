@@ -26,10 +26,12 @@ The effectiveness of RAG depends not only on the quality of retrieved informatio
 
 The authors evaluated several LLMs including Gemini 1.5 Pro, GPT 4o, Claude 3.5 Sonnet, and Gemma 27B on three datasets: FreshQA (\cite{vu-etal-2024-freshllms}), Musique (\cite{10.1162/tacl_a_00475}), and HotpotQA (\cite{hotpotqa}). The results showed that answer correctness varied considerably across LLMs, but all models generally achieved higher accuracy when provided with sufficient context. However, even with sufficient context, models sometimes generated incorrect answers, while insufficient context more often led to hallucinations and abstentions. The authors also suggested that optimizing retrieval methods could increase the proportion of cases with sufficient context, although investigating this relationship was beyond the scope of their study.
 
-\subsection{RAG Frameworks}
+\subsection{RAG Frameworks}\label{sec:frameworks}
 Many RAG implementation frameworks have been introduced. FlashRAG (\cite{flashrag}) is a framework providing 16 RAG algorithms that are evaluated within a unified framework; supporting multimodal RAG deployments and containing a visual web interface. The standard algorithm with advanced retrievers and generators, proved to be a strong baseline, showing robust performance on 6 datasets: Natural Questions (NQ), TriviaQA, HotpotQA, 2WikiMultiHopQA (2Wiki), PopQA (a dataset for evaluating factual knowledge across different levels of entity popularity), and WebQuestions (WebQA). Another solution -- LongRAG (\cite{longrag}) -- is comprised of two components: the Long Retriever and the Long Reader. Compared to traditional RAG, which operates on a large number of short retrieval units, LongRAG operates on long retrieval units, with only a few (typically fewer than 10) are fed into the reader. Another work, by~\cite{minirag}, proposed MiniRAG that reimagines the information retrieval and generation pipeline with a focus on extreme simplicity and computational efficiency.
  MiniRAG consists of two key components: heterogeneous graph indexing which creates a semantic-aware knowledge representation, and lightweight graph-based
 knowledge retrieval, which enables efficient and accurate information retrieval. Another popular RAG framework is LangChain (\cite{langchain}). Its retrieval pipeline involves loading documents, splitting them into chunks, generating vector embeddings, and storing them in a vector database. At query time, relevant chunks are retrieved using similarity search and provided as context for answer generation. LangChain supports different embedding models and vector stores, allowing retrieval components to be configured according to system requirements. Similarly, LLamaIndex (\cite{Liu_LlamaIndex_2022}) is a framework for developing RAG applications, with a particular focus on integrating external data sources. It provides components for loading, indexing, storing, and querying data. Documents are divided into smaller units called nodes, which can be represented as vector embeddings and stored in a vector store. During retrieval, LlamaIndex uses retrievers to identify relevant nodes based on a user query. It also supports more advanced retrieval strategies, including hybrid retrieval, routing between retrievers, and reranking of retrieved results. 
+
+\paragraph{Why these five systems.} The systems were selected to cover four different designs of the retrieval stage: two widely used production frameworks without an associated publication (LangChain, LlamaIndex), a modular research toolkit that implements many RAG methods behind one interface (FlashRAG), a system that changes the retrieval unit to long documents (LongRAG), and a lightweight graph-based system (MiniRAG). This selection allows a controlled comparison of equivalent retrievers (the first three) and a comparison of structurally different retrieval architectures.
 
 Table~\ref{tab:framework_capabilities} summarises the retrieval-related capabilities of the reviewed RAG systems. LangChain, LlamaIndex and FlashRAG provide configurable retrieval components, whereas LongRAG and MiniRAG introduce more specialised retrieval architectures.
 
@@ -95,10 +97,10 @@ Retrieval unit
 \end{tabularx}
 \end{table*}
 
-\subsection{Datasets for RAG Evaluation}
-The task of question answering (QA) is an objective way to test the reasoning ability of a RAG system. HotpotQA (\cite{hotpotqa}) is a QA dataset that requires reasoning over multiple documents and is collected by crowdsourcing based on Wikipedia articles. Another QA dataset, TriviaQA (\cite{triviaqa}), is a dataset of 650K question-answer-evidence triples, with questions created by trivia enthusiasts. 
+\subsection{Datasets for RAG Evaluation}\label{sec:sota_datasets}
+The task of question answering (QA) is an objective way to test the reasoning ability of a RAG system. We use three datasets that cover different retrieval settings (their sizes, labels and licences are in Section~\ref{sec:datasets}). HotpotQA (\cite{hotpotqa}) is a QA dataset of 113k questions that require reasoning over two or more Wikipedia documents and provides the supporting facts. QASPER (\cite{dasigi-etal-2021-dataset}) contains 5\,049 information-seeking questions over 1\,585 full-text NLP research papers, with evidence annotated inside each paper. Natural Questions (NQ, \cite{nq}) consists of real Google search queries with annotated Wikipedia passages; we use its BEIR version (\cite{thakur2021beir}), which provides binary relevance judgements for retrieval. TriviaQA (\cite{triviaqa}), with 650K question-answer-evidence triples written by trivia enthusiasts, is reviewed but not used, because its evidence is retrieved automatically and therefore does not provide gold relevance labels.
 
-\subsection{RAG metrics}
+\subsection{RAG metrics}\label{sec:sota_metrics}
 The article by~\cite{es-etal-2024-ragas} introduced Retrieval Augmented Generation Assessment (RAGAs), a framework for automated reference-free evaluation of RAG systems. The authors proposed three metrics: Faithfulness, Answer Relevance, and Context Relevance, all of which rely on LLMs. Faithfulness measures whether generated answers are supported by the retrieved context. Answer Relevance assesses how well answers address the original questions. Context Relevance evaluates the relevance of retrieved information. To validate these metrics, the authors introduced the WikiEval dataset, constructed from 50 Wikipedia pages. To assess the proposed evaluation framework, the authors compared RAGAs' assessments with human judgements. RAGAs agreed with human preferences in 95\% of comparisons for Faithfulness, 78\% for Answer Relevance, and 70\% for Context Relevance, outperforming two baseline evaluation approaches: GPT Score and GPT Ranking.
 
 In the article by~\cite{thakur2021beir} Benchmarking Information Retrieval~(BEIR) was proposed a heterogeneous benchmark designed to evaluate the zero-shot information retrieval ability. The benchmark consists of 18 datasets covering nine retrieval tasks and was used to assess ten different retrieval methods. The BEIR framework provides several traditional Information-Retrieval~(IR) metrics, including Precision, Recall, Mean Average Precision (MAP), Mean Reciprocal Rank (MRR) and Normalised Discounted Cumulative Gain (nDCG@k,~\cite{pmlr-v30-Wang13}) for any top-k hits. However, the authors selected nDCG@10 as the primary evaluation metric as it provides a suitable metric for evaluating retrieval performance with both binary and graded relevance judgements. Specifically on the HotpotQA test set, the BM25 + Cross-Encoder (BM25 + CE) retrieval method achieved an nDCG@10 score of 0.707, outperforming the standard BM25 retrieval method, which scored 0.603.
@@ -293,7 +295,7 @@ Metric definition
 \end{tabularx}
 \end{table*}
 
-\subsection{Previous work}
+\subsection{Previous work}\label{sec:previous_work}
 \cite{brown2025systematic} conducted a systematic literature review of RAG techniques, evaluation methods, and existing challenges. The study aimed to provide a comprehensive overview of the development of RAG systems, synthesise empirical evidence regarding their effectiveness, and identify research gaps. Following the PRISMA 2020 guidelines, the authors examined publications from January 2020 to May 2025, collected from five scientific databases: ACM Digital Library, IEEE Xplore, Scopus, ScienceDirect, and DBLP. From an initial set of 4721 records, 128 studies met the established inclusion criteria and were selected for further analysis.
 
 The reviewed studies covered a variety of application domains, with knowledge-intensive tasks (27.3\%) and open-domain question answering (15.6\%) being the most frequently investigated. Software engineering and medical applications also represented significant areas of research. The authors organised the existing approaches into several interconnected areas, including retrieval mechanisms, vector databases, document chunking, embedding models, and generation techniques. Particular attention was given to the evolution from conventional single-pass RAG architectures towards more advanced solutions incorporating hybrid retrieval, graph-based indexing, query reformulation, reranking, and iterative retrieval. These developments aim to improve the relevance of retrieved information, provide better contextual grounding, and reduce the limitations of traditional retrieval-generation pipelines.
@@ -312,3 +314,76 @@ FlashRAG (\cite{flashrag}) provides a comparison of framework capabilities and e
 Among the reviewed publications, we did not identify a controlled retrieval-only comparison of LangChain, LlamaIndex and FlashRAG on established benchmark datasets that jointly evaluates retrieval quality, indexing time, retrieval latency and memory usage.
 
 Our study addresses this gap by comparing framework implementations under controlled experimental conditions, keeping the retrieval method, embedding model and input data consistent.
+
+
+\subsection{Overview of the reviewed works}\label{sec:sota_overview}
+Table~\ref{tab:sota_overview} lists the works reviewed in this section: what each does, on which data and split, and with which published result. Numbers are copied from the original publications; they were obtained with different generators, corpora and metrics and must not be compared across rows (Table~\ref{tab:published_conditions} gives the conditions for FlashRAG, LongRAG and MiniRAG). LangChain and LlamaIndex are software packages without an associated paper and without published retrieval results; this is the reason why Section~\ref{sec:poc} reports our own measurements for them.
+
+\onecolumn
+\begingroup
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4pt}
+\begin{xltabular}{\textwidth}{>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{1.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X}
+\caption{Reviewed works with method, data and published result. ``--'' means that the work reports no single headline number. EM: exact match; nDCG@10: normalised discounted cumulative gain at rank 10.} \label{tab:sota_overview} \\
+\toprule
+\textbf{Work} & \textbf{Type} & \textbf{What it does} & \textbf{Data (split)} & \textbf{Reported result} \\
+\midrule
+\endfirsthead
+\multicolumn{5}{l}{\tablename\ \thetable\ -- \textit{continued}} \\
+\toprule
+\textbf{Work} & \textbf{Type} & \textbf{What it does} & \textbf{Data (split)} & \textbf{Reported result} \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r}{\textit{Continued on next page}} \\
+\endfoot
+\bottomrule
+\endlastfoot
+\cite{NEURIPS2020_6b493230} & Method & RAG: DPR retriever plus BART generator, RAG-Sequence and RAG-Token variants & NQ open-domain QA (test); also MS MARCO, SearchQA, FEVER & NQ EM 44.5 (RAG-Sequence) vs.\ 41.5 (DPR) and 40.4 (REALM); FEVER accuracy 72.5 vs.\ 64.0 (BART) \\
+\cite{karpukhin-etal-2020-dense} & Retriever & Dense dual-encoder retriever trained on question--passage pairs & NQ (test), 21M Wikipedia passages & Top-20 retrieval accuracy 78.4\% vs.\ 59.1\% for BM25 \\
+\cite{lewis-etal-2020-bart} & Generator & Denoising sequence-to-sequence pretraining (BART), the generator of RAG & Summarisation, dialogue and QA benchmarks (test) & State-of-the-art results with gains of up to 6 ROUGE \\
+\cite{thakur2021beir} & Benchmark & BEIR: zero-shot retrieval benchmark of 18 datasets and 9 tasks, ten retrieval methods evaluated & HotpotQA (test), full corpus & nDCG@10: BM25 0.603; BM25 + cross-encoder 0.707 \\
+\cite{muennighoff-etal-2023-mteb} & Benchmark & MTEB: 8 embedding tasks, 58 datasets, 112 languages, many embedding models evaluated & Task-specific test splits & -- (no embedding method is best on all tasks) \\
+\cite{flashrag} & Toolkit & Unified toolkit with 16 RAG methods, evaluated on six standard datasets & NQ, TriviaQA, PopQA, WebQ (test); HotpotQA, 2Wiki (dev, inferred) & Standard RAG: NQ EM 35.1; TriviaQA EM 58.8; HotpotQA F1 35.3 \\
+\cite{longrag} & Method & Long retrieval units (about 4K tokens) and a long-context reader & NQ (test); HotpotQA (dev); Qasper (split not stated) & NQ EM 62.7; HotpotQA refined EM 64.3; Qasper F1 26.3 \\
+\cite{minirag} & Method & Heterogeneous graph index with lightweight graph-based retrieval for small language models & LiHuaWorld, MultiHop-RAG (split not stated) & Accuracy 54.08 and 68.43 (gpt-4o-mini); 53.29 and 49.96 (Phi-3.5-mini) \\
+\cite{es-etal-2024-ragas} & Evaluation & Reference-free LLM-based metrics: faithfulness, answer relevance, context relevance & WikiEval (50 Wikipedia pages) & Agreement with humans: 95\%, 78\%, 70\% \\
+\cite{ICLR2025_33dffa2e} & Analysis & ``Sufficient context'': separates retrieval failures from generator failures & FreshQA, MuSiQue, HotpotQA & -- (accuracy is higher with sufficient context, but models still answer incorrectly instead of abstaining) \\
+\cite{liu-etal-2024-lost} & Analysis & Studies how language models use long contexts as a function of the position of relevant information & Multi-document QA (NQ-based), key-value retrieval & -- (accuracy is highest when the relevant passage is first or last and degrades when it is in the middle) \\
+\cite{gao2023retrieval} & Survey & Taxonomy of naive, advanced and modular RAG & -- (no experiments) & -- \\
+\cite{brown2025systematic} & Survey & Systematic review (PRISMA) of RAG techniques, metrics and challenges, 2020--2025 & 128 studies selected from 4\,721 records & Knowledge-intensive tasks (27.3\%) and open-domain QA (15.6\%) are the most frequent domains \\
+\cite{hotpotqa} & Dataset & Multi-hop questions with supporting facts (\texttt{distractor} and full-wiki settings) & Wikipedia; 113k questions & -- (resource) \\
+\cite{dasigi-etal-2021-dataset} & Dataset & Questions over full-text papers with evidence annotation & 1\,585 NLP papers; 5\,049 questions & -- (resource) \\
+\cite{nq} & Dataset & Real search-engine queries with annotated Wikipedia passages & Wikipedia; more than 300k training examples & -- (resource) \\
+\cite{triviaqa} & Dataset & Trivia questions with automatically collected evidence documents & 650K question--answer--evidence triples & -- (resource) \\
+\cite{thorne-etal-2018-fever} & Dataset & Fact extraction and verification against Wikipedia & 185k claims & -- (resource) \\
+\cite{langchain}, \cite{Liu_LlamaIndex_2022} & Software & RAG frameworks (LangChain, LlamaIndex) & -- & No peer-reviewed publication and no published retrieval results \\
+\end{xltabular}
+\endgroup
+\twocolumn
+
+\subsection{PoC-stage findings and revisions of the review}\label{sec:sota_poc}
+Following the supervisors' review (Section~\ref{sec:rebuttal}), the review was extended in three ways: the table above lists $\geq$15 works with data and results, the capability taxonomy (Table~\ref{tab:framework_capabilities}) and the experimental conditions (Table~\ref{tab:published_conditions}) were added, and the review now states what is known about framework effects (Section~\ref{sec:framework_comparison}). Table~\ref{tab:sota_poc} places our PoC retrieval results next to published retrieval-only numbers. The published numbers use the complete corpora (millions of passages), whereas our corpora contain only the documents attached to the sampled questions (Section~\ref{sec:corpus}), so absolute values are not comparable; only the \emph{direction} of the BM25 vs.\ dense difference can be compared.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Published retrieval-only results and our PoC results. Our values are single runs ($k=3$, \texttt{seed=42}, 500-question samples; see Table~\ref{tab:poc_quality}); published values come from the cited paper.}
+\label{tab:sota_poc}
+\begin{tabularx}{\textwidth}{l l X l l}
+\toprule
+\textbf{Source} & \textbf{Dataset (split)} & \textbf{Corpus} & \textbf{BM25 vs.\ dense} & \textbf{Metric} \\
+\midrule
+\cite{karpukhin-etal-2020-dense} & NQ (test) & 21M Wikipedia passages & 59.1 vs.\ 78.4 & Top-20 accuracy (\%) \\
+\cite{thakur2021beir} & HotpotQA (test) & Full BEIR corpus & 0.603 vs.\ 0.707 (BM25 + cross-encoder, not dense) & nDCG@10 \\
+Ours & HotpotQA (\texttt{distractor}, train sample) & Pooled paragraphs of the 500 questions & 0.653 vs.\ 0.680 & Recall@3 \\
+Ours & NQ (BEIR test sample) & Gold passages of the sampled queries & 0.920 vs.\ 0.992 & Recall@3 (= Hit@3) \\
+Ours & QASPER (train sample) & Papers of the sampled questions & 0.488 vs.\ 0.454 & Recall@3 (= Hit@3) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+The PoC changed our understanding in four respects. (i) Under controlled conditions all three frameworks reproduce the exact-search scores, so for quality the controlled comparison acts as an implementation check, and the informative outcome of E1 is efficiency. (ii) Dense retrieval beat BM25 on HotpotQA and NQ, as in the published results, but not on QASPER, so BM25 remains a necessary baseline in Phase~3. (iii) Framework-default chunking visibly changes quality in E2, so E2 differences cannot be attributed to the retrieval implementation alone; a component-level analysis is deferred to Phase~3 (Section~\ref{sec:rebuttal}, Q\&A~3). (iv) No published work evaluates efficiency (latency, memory) of these retrievers on the same data, which confirms the research gap in Section~\ref{sec:framework_comparison}.
+

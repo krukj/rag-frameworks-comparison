@@ -1,6 +1,6 @@
 \section{Exploratory Data Analysis}\label{sec:eda}
 
-To validate data integrity and characterize how corpus properties interact with our retrieval setups (Section~\ref{sec:exp_plan_seetings}), we conducted an exploratory data analysis (EDA) across the full raw splits of HotpotQA, QASPER, and Natural Questions (NQ), from which our evaluation subsets ($N = 500$ queries per dataset, \texttt{seed=42}) are sampled.
+To validate data integrity and characterize how corpus properties interact with our retrieval setups (Section~\ref{sec:exp_plan_seetings}), we conducted an exploratory data analysis (EDA) in two steps: first across the full raw splits of HotpotQA, QASPER, and Natural Questions (NQ), and then on the evaluation samples drawn from them ($N \approx 500$ queries per dataset, \texttt{seed=42}), which are the data on which all results in Section~\ref{sec:poc} were obtained. The raw-split statistics were computed in \texttt{notebooks/00\_data\_eda.ipynb}; the sample statistics marked \tbd{} below are produced by the sample-statistics script that is listed in \texttt{changes\_tbd\_code.md} and have not been filled in yet.
 
 
 \subsection{Cross-Dataset Structural Comparison}
@@ -24,13 +24,55 @@ Natural Questions & \texttt{test} (BEIR) & $3\,452$ & $2\,681\,468$ & $9.2$ / $9
 \end{tabularx}
 \end{table*}
 
+\subsection{Evaluation Samples}\label{sec:eda_samples}
+Table~\ref{tab:eda_sample} describes the samples that were actually used (split and sampling in Table~\ref{tab:eval_protocol}). The sample is random and not stratified, so the realised bridge/comparison ratio of HotpotQA can deviate from the 80/20 ratio of the full split; it is reported here instead of being assumed.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\caption{Realised evaluation samples (\texttt{seed=42}): HotpotQA (\texttt{distractor}, \texttt{train} sample), QASPER (\texttt{train} sample), NQ (BEIR \texttt{test} sample). Chunks are those of Experiment~1 (300 characters, overlap 50, before the title prefix). Gold documents per question are the titles used for scoring.}
+\label{tab:eda_sample}
+\begin{tabularx}{\textwidth}{l >{\raggedleft\arraybackslash}X >{\raggedleft\arraybackslash}X >{\raggedleft\arraybackslash}X}
+\toprule
+\textbf{Statistic (of the sample)} & \textbf{HotpotQA} & \textbf{QASPER} & \textbf{NQ} \\
+\midrule
+Questions & 500 & \tbd{N} & \tbd{N} \\
+Documents in corpus & \tbd{N} & \tbd{N papers} & \tbd{N passages} \\
+Chunks (E1) & \tbd{N} & \tbd{N} & \tbd{N} \\
+Chunk length in characters (mean / P95) & \tbd{} & \tbd{} & \tbd{} \\
+Document length in characters (P50 / P95) & \tbd{} & \tbd{} & \tbd{} \\
+Question length in words (mean / P95) & \tbd{} & \tbd{} & \tbd{} \\
+Gold documents per question (mean) & \tbd{} (2 expected) & 1 & \tbd{} \\
+Label split of the sample & bridge \tbd{\%} / comparison \tbd{\%} & extractive \tbd{\%}, abstractive \tbd{\%}, yes/no \tbd{\%}, unanswerable \tbd{\%} & -- (no class labels) \\
+Duplicate question strings in the sample & \tbd{} & \tbd{} & \tbd{} \\
+Gold documents shared by $\geq$2 questions & \tbd{} & \tbd{} & \tbd{} \\
+Duplicate titles / duplicate chunk texts in corpus & \tbd{} & \tbd{} & \tbd{} \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\figorplaceholder{sections/figures/eda_length_distributions.pdf}{0.95}
+\caption{Length distributions of the evaluation samples, one panel per dataset: question length in words, source-document length in characters (logarithmic axis) and chunk length in characters. The panels show why the datasets stress retrieval differently: short passages for NQ, ten short paragraphs per question for HotpotQA, and full papers for QASPER.}
+\label{fig:eda_lengths}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\figorplaceholder{sections/figures/eda_label_distributions.pdf}{0.95}
+\caption{Label distributions of the evaluation samples: HotpotQA question type (bridge or comparison) and QASPER answer type (extractive, abstractive, yes/no, unanswerable), shown as shares of the sampled questions. NQ has no class labels.}
+\label{fig:eda_labels}
+\end{figure}
+
 \subsection{Label and Reasoning-Type Distributions}
 Inspecting raw ground-truth annotations reveals structural imbalances that directly govern document-level retrieval difficulty:
 
 \begin{itemize}
     \item \textbf{HotpotQA} (\texttt{train}): Multi-hop questions split into \textit{bridge} reasoning ($80.70\%$) and \textit{comparison} reasoning ($19.30\%$). Across difficulty tiers, \textit{bridge (medium)} dominates at $50.94\%$ ($46\,074$ queries), followed by \textit{bridge (easy)} ($15.99\%$), \textit{bridge (hard)} ($13.77\%$), \textit{comparison (medium)} ($11.87\%$), \textit{comparison (easy)} ($3.88\%$), and \textit{comparison (hard)} ($3.55\%$). Because every query requires retrieving two distinct supporting Wikipedia titles, AllGold@$3$ serves as a strict test of multi-hop coverage. (Note: the public \texttt{test} split omits ground-truth labels and supporting facts, motivating our use of \texttt{train}.)
     \item \textbf{QASPER} (\texttt{train}): Each query maps to a single research paper (\texttt{supporting\_titles} cardinality $= 1$), meaning Recall@$k$, Hit@$k$, and AllGold@$k$ coincide at the document-title level. Answer types in the \texttt{train} split comprise \textit{extractive} ($50.67\%$, $1\,314$ queries), \textit{abstractive} ($23.52\%$, $610$), \textit{yes/no} ($15.31\%$, $397$), and \textit{unanswerable} ($10.49\%$, $272$). Retaining abstractive and unanswerable queries still tests whether the retriever identifies the correct source paper, though it reduces surface-level lexical overlap with the document text.
-    \item \textbf{Natural Questions} (\texttt{test}): Queries represent open-domain factoid questions paired with human-annotated relevant Wikipedia passages from the BEIR \texttt{qrels} mapping.
+    \item \textbf{Natural Questions} (\texttt{test}): Queries represent open-domain factoid questions paired with human-annotated relevant Wikipedia passages from the BEIR \texttt{qrels} mapping. There are no class labels; the quantities that matter for retrieval are the number of positively judged passages per query (in our sample \tbd{mean}; almost every query has one) and the passage length (median 403 and P95 1\,140 characters in the full corpus, Table~\ref{tab:eda_raw_comparison}), i.e.\ most passages span one or two chunks of E1; together with the single gold passage this explains the high scores of all systems on NQ.
 \end{itemize}
 
 \subsection{Duplicates, Cross-Split Leakage, and Preprocessing Checks}
@@ -39,5 +81,10 @@ We audited all available splits (\texttt{train}, \texttt{validation}, and \textt
 \begin{itemize}
     \item \textbf{Intra-Split Duplicates:} Exact-ID deduplication confirmed $0$ duplicate identifiers across every split of all three datasets. After lowercasing and whitespace normalization, exact duplicate question strings are absent in NQ ($0.00\%$) and negligible in HotpotQA ($0.01\%$, $8$ of $90\,447$ in \texttt{train}; $0.00\%$ in \texttt{validation}). In QASPER, normalized question duplication reaches $6.05\%$ in \texttt{train} ($157/2\,593$), $6.57\%$ in \texttt{validation} ($66/1\,005$), and $7.37\%$ in \texttt{test} ($107/1\,451$). Inspection confirms these are not data errors, but recurring domain-standard questions asked independently across different papers (e.g., \textit{``What datasets are used?''} or \textit{``What are the baselines?''}).
     \item \textbf{Cross-Split Leakage:} In HotpotQA, \texttt{train} and \texttt{validation} exhibit $0$ overlapping IDs and $0.00\%$ normalized question overlap. In QASPER, paper-level partitioning is strictly enforced ($0$ overlapping paper titles across \texttt{train}, \texttt{validation}, and \texttt{test}), while normalized question text overlap ($7.14\%$ between \texttt{train} and \texttt{validation}; $5.21\%$ between \texttt{train} and \texttt{test}) again stems exclusively from generic template questions paired with distinct papers. Furthermore, because our study evaluates zero-shot retrieval without fine-tuning encoders on any split (Section~\ref{sec:exp_plan_seetings}), cross-split overlap cannot inflate retrieval metrics.
+    \item \textbf{Leakage and duplicates in the evaluation design:} Because no model is trained in Phase~2, split leakage cannot inflate the metrics, but three other checks matter for the experiments. (a) \emph{Shared gold documents:} gold documents that serve several sampled questions (HotpotQA titles, NQ passages) make those questions easier to retrieve for all systems alike and are counted in Table~\ref{tab:eda_sample}; the gold passages of other NQ queries act as distractors. (b) \emph{Duplicate questions and chunks} inside the sample and the corpus are counted in the same table, since duplicated chunks could occupy several of the $n=9$ retrieved slots. (c) \emph{Exposure of the encoder} to HotpotQA, QASPER or NQ during its pretraining cannot be checked and is reported as Limitation~1 (Section~\ref{sec:limitations}).
     \item \textbf{Chunking and Prefix Overhead:} Prepending \texttt{Title: <title>\textbackslash n} to every chunk aids entity disambiguation during retrieval, while tokenizing with \texttt{Qwen3-Embedding} verifies that $100\%$ of controlled chunks (\texttt{chunk\_size=300}, \texttt{chunk\_overlap=50}) fit well below the $16\,384$-token context window without truncation.
 \end{itemize}
+
+\subsection{Consequences for the Experiments}
+The EDA explains several of the PoC results (Section~\ref{sec:poc}). NQ passages are short and have one gold passage in a small pooled corpus, so all systems reach Recall@3 $\geq$ 0.92. HotpotQA questions are long (mean 17.8 words) and need two documents, so AllGold@3 is much lower than Hit@3. QASPER documents are one to two orders of magnitude longer than the other documents (median 24\,283 characters), are split into many chunks per paper, and the gold label is a single paper whose chunks compete with chunks of other papers on the same topic; we hypothesise that this, together with the technical vocabulary of the questions, favours exact lexical matching and explains why BM25 outperforms the dense encoder on QASPER. This hypothesis is not tested in Phase~2 (it would require, for instance, a hybrid or reranked retriever) and is planned for the Phase~3 error analysis.
+

@@ -1,19 +1,6 @@
 \begin{abstract}
-Retrieval-Augmented Generation (RAG) systems have evolved rapidly, resulting in an increase of diverse frameworks such as LangChain, LlamaIndex, MiniRAG, FlashRAG, and LongRAG. While these
-frameworks offer various retrieval and
-generation strategies, isolating and comparing the exact impact of their underlying
-architectures on the retrieval stage remains
-a challenge. To address this gap, this
-project proposes two evaluation experiments. First (E1), a systematic, controlled
-evaluation of the retriever components across these five distinct frameworks. By
-maintaining strict consistency in text parsing, chunking strategies, embedding models, and retrieval depth (top-k), we aim
-to isolate the architectural factors influencing retrieval performance. Second (E2), an evaluation of each frameworks' retriever with their native setups.  The experiments will be conducted on a challenging
-benchmark of questions sampled from the HotpotQA, QASPER, and BEIR/NQ
-datasets. The frameworks will be evaluated using both retrieval quality metrics
-(Recall@k, MRR, Hit@k, AllGold@k) and
-operational efficiency measures (retrieval
-latency, indexing time, memory usage).
-The first results indicate almost identical quality metrics on E1, while proving the difference in latency in memory usage. Results of E2 show ...
-The final deliverables will include a reproducible evaluation repository and a comparative analysis report attributing performance and efficiency differences directly
-to the frameworks’ structural designs.
+Retrieval-Augmented Generation (RAG) systems have evolved rapidly, resulting in a growing number of frameworks such as LangChain, LlamaIndex, MiniRAG, FlashRAG, and LongRAG. While these frameworks offer various retrieval and generation strategies, isolating and comparing the impact of their underlying architectures on the retrieval stage remains a challenge. This project therefore proposes two evaluation experiments. The first (E1) is a controlled evaluation of the retriever components of LangChain, LlamaIndex and FlashRAG, in which parsing, chunking, the embedding model and the retrieval depth ($k$) are held constant. The second (E2) evaluates each framework's retriever in its native or reference configuration. Both experiments use a benchmark of questions sampled from HotpotQA, QASPER and BEIR/NQ (Natural Questions), and measure retrieval quality (Recall@$k$, MRR, Hit@$k$, AllGold@$k$) and operational efficiency (retrieval latency, initialisation time, peak memory).
+
+In this phase (Phase~2) we deliver a working proof of concept (PoC) that runs end to end on all three datasets, with two baselines (BM25 and exact NumPy search) and three frameworks. In E1 the three frameworks reproduce the NumPy reference scores exactly (e.g.\ Recall@3 of 0.680 on HotpotQA), but their mean query latency differs by two orders of magnitude (below 2\,ms for FlashRAG vs.\ 173--325\,ms for LangChain and LlamaIndex on HotpotQA and QASPER), and the indexing memory overhead of the two in-memory Python stores is 5--10 times larger than that of FlashRAG. In E2, framework-default chunking changes retrieval quality by up to 0.03 Recall@3 on HotpotQA (0.678--0.707), 0.04 on NQ (0.944--0.982) and 0.03 on QASPER (0.394--0.428), and the differences are confounded with the chunking strategy. On QASPER, BM25 (0.488) outperforms all dense configurations. These are single-run results on 500-question samples without confidence intervals; uncertainty estimates, a third baseline class (a fine-tuned encoder), LongRAG and MiniRAG are planned for Phase~3. The final deliverables will be a reproducible evaluation repository and a comparative analysis attributing performance and efficiency differences to the frameworks' structural designs.
 \end{abstract}
+\noindent\textbf{Mandatory elements and where to find them:} contribution table (Appendix~\ref{sec:contributions}); declaration of LLM use (Section~\ref{sec:llm_use}); data statement (Section~\ref{sec:data_statement}); limitations (Section~\ref{sec:limitations}); rebuttal to the supervisors' reviews and the Q\&A questions (Section~\ref{sec:rebuttal}); code and reproduction instructions (Section~\ref{sec:reproducibility}).
