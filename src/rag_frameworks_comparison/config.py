@@ -7,7 +7,7 @@ CORPUS_PATH = "corpus"
 EMBEDDING_MODEL = "alphaedge-ai/Qwen3-Embedding-eng-16384"
 EMBEDDINGS_PATH = "embeddings"
 RESULTS_PATH = "results"
-FRAMEWORKS = ["llama_index", "langchain", "flashrag"]
+FRAMEWORKS = ["llama_index", "langchain", "flashrag", "longrag"]
 BASELINES = ["numpy", "bm25"]
 
 
@@ -28,6 +28,19 @@ class BeirDataset:
 
 DatasetConfig = HFDataset | BeirDataset
 
+@dataclass
+class LongRAGCorpus:
+    path: str
+    revision: str
+    configs: dict[str, str]
+
+
+LONGRAG_CORPUS = LongRAGCorpus(
+    path="TIGER-Lab/LongRAG",
+    revision="d3983d83a3bf90cd3c489303fe392f0a426b3b73",
+    configs={"HOTPOTQA": "hotpot_qa_corpus"},
+)
+
 DATASETS: dict[str | DatasetConfig] = {
     "HOTPOTQA": HFDataset( 
         path="hotpotqa/hotpot_qa",
@@ -47,6 +60,7 @@ class DataConfig:
     CHUNK_SIZE = 300
     CHUNK_OVERLAP = 50
     CHUNK_WORDS = 100
+    LONGRAG_PASSAGE_TOKENS = 512
 
 
 @dataclass

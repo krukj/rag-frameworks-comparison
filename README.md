@@ -30,9 +30,18 @@ uv run python -m rag_frameworks_comparison.embedding
     After choosing one of the datasets run (choosing framework is optional - runs all frameworks at default):
     1. For controlled experiment:
     ```bash
-    uv run pythom -m rag_frameworks_comparison.run_evaluation --mode controlled -d {dataset} -fr {framework}
+    uv run python -m rag_frameworks_comparison.run_evaluation --mode controlled -d {dataset} -fr {framework}
     ```
     2. For experiment with native setups:
     ```bash
-    uv run pythom -m rag_frameworks_comparison.run_evaluation --mode native -d {dataset} -fr {framework}
+    uv run python -m rag_frameworks_comparison.run_evaluation --mode native -d {dataset} -fr {framework}
     ```
+
+## LongRAG
+`longrag` runs in native mode only:
+```bash
+uv run python -m rag_frameworks_comparison.run_evaluation --mode native -d HOTPOTQA -fr longrag
+```
+The first HotpotQA run downloads the document grouping from `TIGER-Lab/LongRAG` (about 881 MB).
+The main metrics cut the retrieved units to 3 titles. Metrics for 3 whole units, with the number of
+titles and tokens returned, are logged and saved under `unit_level` in `longrag_per_query.jsonl`.
