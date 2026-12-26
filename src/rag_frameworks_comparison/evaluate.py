@@ -160,6 +160,16 @@ def save_per_query(path: Path, records: list[dict]) -> None:
             f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
+def unit_level_record(chunks: list[dict], gt_titles: list[str]) -> dict:
+    """Score everything inside the retrieved units, without the cut to k titles"""
+    titles = [c["title"] for c in chunks]
+    return {
+        **asdict(score(titles, gt_titles)),
+        "n_titles": len(titles),
+        "n_tokens": sum(c["n_tokens"] for c in chunks),
+    }
+
+
 def run(
     retriever: BaseRetriever,
     framework_name: str,
@@ -223,6 +233,9 @@ def run_native(
         res.append(astuple(metrics))
         record = query_record(q, item, top_titles, metrics, latencies[-1])
         record["retrieved_chunks"] = chunks
+        # only retrievers that return whole units (LongRAG) set unit_id
+        if chunks and "unit_id" in chunks[0]:
+            record["unit_level"] = unit_level_record(chunks, item["supporting_titles"])
         records.append(record)
     res = np.array(res)
     latencies = np.array(latencies)
@@ -237,4 +250,11 @@ def run_native(
         f"latency: mean={latencies.mean() * 1000:.2f} ms, "
         f"p95={np.percentile(latencies, 95) * 1000:.2f} ms"
     )
+    unit_records = [r["unit_level"] for r in records if "unit_level" in r]
+    if unit_records:
+        means = {
+            key: round(float(np.mean([u[key] for u in unit_records])), 3)
+            for key in unit_records[0]
+        }
+        logger.info(f"{framework_name}, whole units (not cut to {k} titles): {means}")
     return res

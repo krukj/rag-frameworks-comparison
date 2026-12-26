@@ -127,6 +127,7 @@ def main():
             "llama_index": lambda: NativeLlamaRetriver(docs.documents, dataset, model),
             "langchain": lambda: NativeLangChainRetriever(docs.documents, dataset, model),
             "flashrag": lambda: NativeFlashRAGRetriever(docs.documents, dataset, model),
+            "longrag": lambda: NativeLongRAGRetriever(docs.documents, dataset, model),
         }
         selected = args.framework or list(builders.keys())
 
