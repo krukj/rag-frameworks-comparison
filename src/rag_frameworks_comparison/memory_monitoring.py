@@ -54,6 +54,7 @@ def save_resource_metrics(
     dataset: str,
     mode: str,
     name: str,
+    embedding_model: str,
     init_s: float,
     init_monitor: MemoryMonitor,
     retrieval_monitor: MemoryMonitor,
@@ -64,7 +65,7 @@ def save_resource_metrics(
         "retrieval_memory": retrieval_monitor.get_results(),
     }
 
-    output_dir = Path(RESULTS_PATH) / dataset / mode
+    output_dir = Path(RESULTS_PATH) / embedding_model / dataset / mode
     output_dir.mkdir(parents=True, exist_ok=True)
 
     output_file = output_dir / f"{name}_resources.json"

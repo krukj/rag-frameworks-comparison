@@ -31,7 +31,7 @@ DatasetConfig = HFDataset | BeirDataset
 DATASETS: dict[str | DatasetConfig] = {
     "HOTPOTQA": HFDataset( 
         path="hotpotqa/hotpot_qa",
-        split="train",
+        split="validation",
         name="distractor",
     ),
     "QASPER": HFDataset(

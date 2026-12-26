@@ -7,8 +7,8 @@ from flashrag.config import Config
 from flashrag.utils import get_retriever
 from sentence_transformers import SentenceTransformer
 
+from rag_frameworks_comparison.cache import fingerprint, is_fresh
 from rag_frameworks_comparison.config import (
-    CORPUS_PATH,
     EMBEDDING_MODEL,
     EMBEDDINGS_PATH,
     DataConfig,
@@ -19,19 +19,25 @@ from rag_frameworks_comparison.retrievers.base import BaseNativeRetriever
 
 class NativeFlashRAGRetriever(BaseNativeRetriever):
     def __init__(
-        self, docs: list[dict], dataset: str, chunk_words: int = DataConfig.CHUNK_WORDS
+        self,
+        docs: list[dict],
+        dataset: str,
+        embedding_model: str = EMBEDDING_MODEL,
+        chunk_words: int = DataConfig.CHUNK_WORDS,
     ):
         super().__init__(docs, dataset)
 
-        corpus_file = Path(CORPUS_PATH) / dataset / "native_chunks_flashrag.jsonl"
-        index_file = Path(EMBEDDINGS_PATH) / dataset / "native_flat_ip.index"
-        self._prepare_files(docs, corpus_file, index_file, chunk_words)
+        cache_dir = Path(EMBEDDINGS_PATH) / embedding_model / dataset
+        corpus_file = cache_dir / "native_chunks_flashrag.jsonl"
+        index_file = cache_dir / "native_flat_ip.index"
+        self._prepare_files(docs, corpus_file, index_file, chunk_words, embedding_model)
 
         config_dict = {
             "index_path": str(index_file),
             "corpus_path": str(corpus_file),
-            "retrieval_method": "qwen3-embedding",
-            "model2path": {"qwen3-embedding": EMBEDDING_MODEL},
+            # FlashRAG picks the query instruction (e5, bge) from this name
+            "retrieval_method": embedding_model,
+            "model2path": {embedding_model: embedding_model},
             "retrieval_topk": RetrieverConfig.K,
             "use_sentence_transformer": True,
             "retrieval_use_fp16": False,
@@ -56,8 +62,17 @@ class NativeFlashRAGRetriever(BaseNativeRetriever):
         corpus_file: Path,
         index_file: Path,
         chunk_size: int,
+        embedding_model: str,
     ) -> None:
-        if not corpus_file.exists() or not index_file.exists():
+        stamp = index_file.with_suffix(".sha256")
+        expected = fingerprint(
+            embedding_model,
+            str(chunk_size),
+            *[part for d in docs for part in (d["title"], d["text"])],
+        )
+        if not is_fresh(stamp, expected, corpus_file, index_file):
+            # an interrupted rebuild must not look up to date
+            stamp.unlink(missing_ok=True)
             rows = []
             for d in docs:
                 for chunk_text in cls._chunk_words(d["text"], chunk_size):
@@ -74,7 +89,7 @@ class NativeFlashRAGRetriever(BaseNativeRetriever):
                 for row in rows:
                     f.write(json.dumps(row, ensure_ascii=False) + "\n")
 
-            embed_model = SentenceTransformer(EMBEDDING_MODEL)
+            embed_model = SentenceTransformer(embedding_model)
             embeds = embed_model.encode(
                 [r["contents"] for r in rows],
                 normalize_embeddings=True,
@@ -85,17 +100,8 @@ class NativeFlashRAGRetriever(BaseNativeRetriever):
             index = faiss.IndexFlatIP(embeds.shape[1])
             index.add(embeds)
             faiss.write_index(index, str(index_file))
+            stamp.write_text(expected, encoding="utf-8")
 
-    def retrieve(self, query: str, k: int) -> list[str]:
+    def retrieve(self, query: str, k: int) -> list[dict]:
         docs = self.retriever.search(query, num=RetrieverConfig.K)
-
-        titles = []
-        seen = set()
-        for d in docs:
-            title = d["title"]
-            if title not in seen:
-                seen.add(title)
-                titles.append(title)
-                if len(titles) == k:
-                    break
-        return titles
+        return [{"title": d["title"], "text": d["contents"]} for d in docs]

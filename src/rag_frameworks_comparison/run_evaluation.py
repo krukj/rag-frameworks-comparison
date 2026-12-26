@@ -5,7 +5,12 @@ import time
 
 import torch
 
-from rag_frameworks_comparison.config import BASELINES, DATASETS, FRAMEWORKS
+from rag_frameworks_comparison.config import (
+    BASELINES,
+    DATASETS,
+    EMBEDDING_MODEL,
+    FRAMEWORKS,
+)
 from rag_frameworks_comparison.evaluate import (
     load_corpus_and_embeds,
     load_docs_and_gt,
@@ -51,22 +56,28 @@ def parse_args():
         nargs="+",
         help="Framework(s) to run experiment on",
     )
+    parser.add_argument(
+        "--model",
+        default=EMBEDDING_MODEL,
+        help="Embedding model. Controlled mode needs embedding.py run with it first.",
+    )
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
     dataset = args.dataset
+    model = args.model
 
     if args.mode == "controlled":
-        corpus, embeds = load_corpus_and_embeds(dataset)
+        corpus, embeds = load_corpus_and_embeds(dataset, model)
         chunks = corpus.chunks
         questions = [item["question"] for item in corpus.ground_truth.values()]
         builders = {
             "numpy": lambda: NumpyRetriever(embeds, dataset),
             "llama_index": lambda: LlamaRetriever(embeds, dataset, chunks),
             "langchain": lambda: LangChainRetriever(embeds, dataset, chunks),
-            "flashrag": lambda: FlashRAGRetriever(embeds, dataset, chunks),
+            "flashrag": lambda: FlashRAGRetriever(embeds, dataset, chunks, model),
             "bm25": lambda: BM25Retriever(chunks, questions, dataset),
         }
         selected = args.framework or list(builders.keys())
@@ -94,7 +105,7 @@ def main():
             retrieval_monitor.start()
 
             try:
-                run(retriever, name, dataset, corpus)
+                run(retriever, name, dataset, model, corpus)
             finally:
                 retrieval_monitor.stop()
 
@@ -104,6 +115,7 @@ def main():
                 dataset=dataset,
                 mode=args.mode,
                 name=name,
+                embedding_model=model,
                 init_s=init_s,
                 init_monitor=init_monitor,
                 retrieval_monitor=retrieval_monitor,
@@ -112,9 +124,9 @@ def main():
     elif args.mode == "native":
         docs = load_docs_and_gt(dataset)
         builders = {
-            "llama_index": lambda: NativeLlamaRetriver(docs.documents, dataset),
-            "langchain": lambda: NativeLangChainRetriever(docs.documents, dataset),
-            "flashrag": lambda: NativeFlashRAGRetriever(docs.documents, dataset),
+            "llama_index": lambda: NativeLlamaRetriver(docs.documents, dataset, model),
+            "langchain": lambda: NativeLangChainRetriever(docs.documents, dataset, model),
+            "flashrag": lambda: NativeFlashRAGRetriever(docs.documents, dataset, model),
         }
         selected = args.framework or list(builders.keys())
 
@@ -141,7 +153,7 @@ def main():
             retrieval_monitor.start()
 
             try:
-                run_native(retriever, name, dataset, docs)
+                run_native(retriever, name, dataset, model, docs)
             finally:
                 retrieval_monitor.stop()
 
@@ -151,6 +163,7 @@ def main():
                 dataset=dataset,
                 mode=args.mode,
                 name=name,
+                embedding_model=model,
                 init_s=init_s,
                 init_monitor=init_monitor,
                 retrieval_monitor=retrieval_monitor,

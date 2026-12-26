@@ -19,4 +19,5 @@ class BaseNativeRetriever(ABC):
         self.dataset = dataset
 
     @abstractmethod
-    def retrieve(self, query: str, k: int) -> list[str]: ...
+    def retrieve(self, query: str, k: int) -> list[dict]:
+        """Return retrieved chunks as {"title", "text"} dicts, best first"""

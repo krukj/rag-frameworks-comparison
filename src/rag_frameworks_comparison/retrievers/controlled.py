@@ -15,8 +15,8 @@ from llama_index.core.embeddings import MockEmbedding
 from llama_index.core.schema import QueryBundle, TextNode
 from rank_bm25 import BM25Okapi
 
+from rag_frameworks_comparison.cache import fingerprint, is_fresh
 from rag_frameworks_comparison.config import (
-    CORPUS_PATH,
     EMBEDDING_MODEL,
     EMBEDDINGS_PATH,
     RetrieverConfig,
@@ -117,17 +117,24 @@ class PrecomputedFlashRAGEncoder:
 
 
 class FlashRAGRetriever(BaseRetriever):
-    def __init__(self, embeds: MyEmbeddings, dataset: str, chunks: list[dict]):
+    def __init__(
+        self,
+        embeds: MyEmbeddings,
+        dataset: str,
+        chunks: list[dict],
+        embedding_model: str = EMBEDDING_MODEL,
+    ):
         super().__init__(embeds, dataset)
-        corpus_file = Path(CORPUS_PATH) / dataset / "chunks_flashrag.jsonl"
-        index_file = Path(EMBEDDINGS_PATH) / dataset / "flat_ip.index"
+        cache_dir = Path(EMBEDDINGS_PATH) / embedding_model / dataset
+        corpus_file = cache_dir / "chunks_flashrag.jsonl"
+        index_file = cache_dir / "flat_ip.index"
         self._prepare_files(chunks, self.chunk_embeds, corpus_file, index_file)
 
         config_dict = {
             "index_path": str(index_file),
             "corpus_path": str(corpus_file),
-            "retrieval_method": "qwen3-embedding",
-            "model2path": {"qwen3-embedding": EMBEDDING_MODEL},
+            "retrieval_method": embedding_model,
+            "model2path": {embedding_model: embedding_model},
             "retrieval_topk": RetrieverConfig.K,
             "use_sentence_transformer": True,
             "retrieval_use_fp16": False,
@@ -145,17 +152,27 @@ class FlashRAGRetriever(BaseRetriever):
         corpus_file: Path,
         index_file: Path,
     ):
-        if not corpus_file.exists():
-            with corpus_file.open("w", encoding="utf-8") as f:
-                for i, c in enumerate(chunks):
-                    row = {"id": str(i), "contents": c["text"], "title": c["title"]}
-                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        embeds = chunk_embeds.astype(np.float32)
+        stamp = index_file.with_suffix(".sha256")
+        expected = fingerprint(
+            *[part for c in chunks for part in (c["title"], c["text"])],
+            embeds.tobytes(),
+        )
+        if is_fresh(stamp, expected, corpus_file, index_file):
+            return
 
-        if not index_file.exists():
-            embeds = chunk_embeds.astype(np.float32)
-            index = faiss.IndexFlatIP(embeds.shape[1])
-            index.add(embeds)
-            faiss.write_index(index, str(index_file))
+        # an interrupted rebuild must not look up to date
+        stamp.unlink(missing_ok=True)
+        corpus_file.parent.mkdir(parents=True, exist_ok=True)
+        with corpus_file.open("w", encoding="utf-8") as f:
+            for i, c in enumerate(chunks):
+                row = {"id": str(i), "contents": c["text"], "title": c["title"]}
+                f.write(json.dumps(row, ensure_ascii=False) + "\n")
+
+        index = faiss.IndexFlatIP(embeds.shape[1])
+        index.add(embeds)
+        faiss.write_index(index, str(index_file))
+        stamp.write_text(expected, encoding="utf-8")
 
     def retrieve(self, query_idx: int, n: int) -> list[int]:
         docs = self.retriever.search(str(query_idx), num=n)
